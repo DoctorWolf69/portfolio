@@ -33,7 +33,7 @@ const $=s=>document.querySelector(s),WORK=Object.keys(PROJECTS),KEYS=[...WORK,..
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c.filter(Boolean));return e};
 const anchor=(t,href,className='')=>el('a',{href,textContent:t,className});
 const links=()=>el('div',{className:'links'},anchor(MAIL,'mailto:'+MAIL),anchor('GitHub',GH.slice(0,-1)),anchor('LinkedIn','https://www.linkedin.com/in/farazsahmad/'),anchor('Résumé (PDF)',encodeURI(RESUME)));
-const items=k=>el('div',{className:'items'},...STORY[k].items.map(i=>el('div',{},el('h3',{textContent:i.h}),i.d&&el('p',{className:'when',textContent:i.d}),el('p',{textContent:i.p}))));
+const items=k=>{const line=k==='experience'||k==='education';return el('div',{className:line?'items timeline':'items'},...(line?[...STORY[k].items].reverse():STORY[k].items).map(i=>el('div',{},el('h3',{textContent:i.h}),i.d&&el('p',{className:'when',textContent:i.d}),el('p',{textContent:i.p}))))};
 const facts=k=>el('ul',{},...PROJECTS[k].b.map(x=>el('li',{textContent:x})));
 const demo=k=>PROJECTS[k].d?anchor('Try the demo',PROJECTS[k].d,'btn'):null;
 const code=k=>PROJECTS[k].u?anchor(PROJECTS[k].l||'View the code',PROJECTS[k].u,'btn'):null;
@@ -46,7 +46,7 @@ const badges=()=>el('div',{className:'items skills'},...STORY.skills.items.map(g
   const[logo,c]=SKILL[n]||['','#8fa3c7'],icon=logo&&el('i'),b=el('span',{className:'tile'},icon,n);b.style.setProperty('--c',c);if(icon)icon.style.setProperty('--m',`url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/${logo}.svg)`);return b})))));
 
 // ---- one small drawing per project: draw(g, width, height, seconds) ----
-const BLUE='#8fd8ff',FIRE='#ff7a2b',INK='#e9edf4',LOW='#3a4458',rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5;return x-Math.floor(x)};
+const BLUE='#7480ff',FIRE='#ff7a2b',INK='#e9edf4',LOW='#3a4458',rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5;return x-Math.floor(x)};
 let tiny; // the little maze, worked out once
 const cl=v=>Math.max(0,Math.min(1,v)),ease=v=>(v=cl(v),v*v*(3-2*v));
 // blocks seen from above at an angle: x runs along the scene, y comes towards us, z is up
@@ -118,13 +118,13 @@ const ART={
     const m=ease(q/.9),sold=q<8.7;for(let k=0;k<5;k++)if(k!==2||q>9.1)gem(1+k*1.75,.25,1.95,k%2?FIRE:BLUE);
     for(const x of[.2,9.6])box(x,2.2,0,.3,.3,5.6,'#4a5f8c');box(.4,2.7,0,9.4,2,1.7,'#2c3d5e');poly(FIRE,[.4,4.7,1.25],[9.8,4.7,1.25],[9.8,4.7,1.5],[.4,4.7,1.5]);
     if(sold){g.globalAlpha=end;gem(4.5-m*.6,.25+m*2.95,1.95-m*.25+Math.sin(m*3.14)*.9,BLUE);
-      if(q>1&&q<2.5){const v=Math.abs(Math.sin((q-1)*2.1)),z=1.7+v*1.6;poly('rgba(143,216,255,.28)',[3.3,2.8,z],[3.3,4.6,z],[5.6,4.6,z],[5.6,2.8,z]);line(BLUE,[3.3,4.6,z],[5.6,4.6,z])}g.globalAlpha=1}          // scan
+      if(q>1&&q<2.5){const v=Math.abs(Math.sin((q-1)*2.1)),z=1.7+v*1.6;poly('rgba(116,128,255,.28)',[3.3,2.8,z],[3.3,4.6,z],[5.6,4.6,z],[5.6,2.8,z]);line(BLUE,[3.3,4.6,z],[5.6,4.6,z])}g.globalAlpha=1}          // scan
     box(6.9,3.3,1.7,1.1,.9,.35,'#5b6a85');poly(q>3.4&&q<8.7?FIRE:BLUE,[7.05,3.45,2.06],[7.05,4.05,2.06],[7.85,4.05,2.06],[7.85,3.45,2.06]);             // card reader
     if(q>2.5&&q<4.3){const v=ease((q-2.5)/.8)-ease((q-3.6)/.6);g.globalAlpha=v;box(6.8+(1-v)*2.5,3.35,2.25+(1-v)*2,1.4,.85,.08,INK);g.globalAlpha=1;const z=(q-3.35)/.6;if(z>0&&z<1){const[a,b]=at(7.4,3.8,2.2);g.globalAlpha=1-z;g.strokeStyle=FIRE;g.beginPath();g.arc(a,b,u*(.5+z*1.8),0,7);g.stroke();g.globalAlpha=1}}
     for(let k=0;k<8;k++){const a=k*1.29-.1,b=a+1.29,c=k%2?INK:FIRE,hem=[[a,2.8,5.6],[b,2.8,5.6],[b,2.8,5.2],[(a+b)/2,2.8,5],[a,2.8,5.2]];poly(c,[a,-.2,6.4],[b,-.2,6.4],[b,2.8,5.6],[a,2.8,5.6]);poly(c,...hem);poly('rgba(5,6,9,.25)',...hem)} // awning
     // the customer's phone
     const P=12.9,F=3.1,got=q>5.7&&sold,on=(x,z,a,c,col)=>poly(col,[P+x,F,z],[P+x+a,F,z],[P+x+a,F,z+c],[P+x,F,z+c]);box(P,F-.45,.15,3.9,.45,7,'#5b6a85');on(.2,.4,3.5,6.5,'#0c1322');on(.2,6.2,3.5,.7,'#22304a');on(.45,4.9,2,.75,LOW);
-    if(got){const v=ease((q-5.7)/.35);g.globalAlpha=v*end;const z=2.2-(1-v)*.8;on(1.05,z,2.4,2.3,BLUE);on(1.3,z+1.6,1.4,.25,'#0c1322');on(1.3,z+1.1,1.9,.18,'#2b5f7c');on(1.3,z+.75,1.6,.18,'#2b5f7c');on(2.5,z+.2,.75,.3,FIRE);g.globalAlpha=1}
+    if(got){const v=ease((q-5.7)/.35);g.globalAlpha=v*end;const z=2.2-(1-v)*.8;on(1.05,z,2.4,2.3,BLUE);on(1.3,z+1.6,1.4,.25,'#0c1322');on(1.3,z+1.1,1.9,.18,'#2f3a8f');on(1.3,z+.75,1.6,.18,'#2f3a8f');on(2.5,z+.2,.75,.3,FIRE);g.globalAlpha=1}
     if(q>4.2&&q<5.75){const v=ease((q-4.2)/1.5),x=7+v*7.2,y=3.6-v*.4,z=2.2+v*1+Math.sin(v*3.14)*2.6;poly(INK,[x,y,z],[x+1.2,y,z+.1],[x+1.2,y,z+1.7],[x,y,z+1.6]);for(const k of[.45,.8,1.15])line('#7f90b0',[x+.2,y,z+k],[x+1,y,z+k+.07])}},   // invoice
   malguard(g,w,h,t){ // files ride a belt through a scanner; infected ones are pushed off into a locked cage
     const u=Math.min(w/21.2,h/10),{at,poly,box,line}=iso(g,u,(w-20.9*u)/2,h/2+.6*u),D=3.1,V=1.9,go=t*V,n=Math.floor(go/D),Z=1.3,bad=k=>((k%5)+5)%5===2;
@@ -136,7 +136,7 @@ const ART={
     seen.sort((a,b)=>b[0]-a[0]);const edge=x=>Math.min(cl((x+1.4)/1.2),cl((17-x)/1.2)),color=(x,k)=>x<S+.4?'#8794ad':bad(k)?FIRE:BLUE;
     for(const[x,k]of seen)if(x>=S+1&&!(bad(k)&&x>O))doc(x,2,Z,color(x,k),edge(x));
     box(S,.2,0,1.3,.5,4.3,'#4a5f8c');for(const[x,k]of seen)if(x<S+1)doc(x,2,Z,color(x,k),edge(x));
-    const hit=seen.some(([x,k])=>bad(k)&&x>S+.4&&x<S+3.4);poly(hit?'rgba(255,122,43,.35)':'rgba(143,216,255,.28)',[S+.65,.7,Z],[S+.65,3.6,Z],[S+.65,3.6,4.3],[S+.65,.7,4.3]);
+    const hit=seen.some(([x,k])=>bad(k)&&x>S+.4&&x<S+3.4);poly(hit?'rgba(255,122,43,.35)':'rgba(116,128,255,.28)',[S+.65,.7,Z],[S+.65,3.6,Z],[S+.65,3.6,4.3],[S+.65,.7,4.3]);
     box(S,3.6,0,1.3,.5,4.3,'#4a5f8c');box(S-.15,.1,4.3,1.6,4.1,.6,'#5b7099');box(S+.4,2,4.9,.5,.5,.4,hit&&t*6%2<1?FIRE:hit?INK:BLUE);
     // cage
     const cx=11.2,cy=5,cw=4.6,cd=2.4,ch=2.7;poly('#141a26',[cx,cy,.02],[cx,cy+cd,.02],[cx+cw,cy+cd,.02],[cx+cw,cy,.02]);for(let k=0;k<=6;k++)line('#4a5670',[cx+k*cw/6,cy,0],[cx+k*cw/6,cy,ch]);
@@ -167,7 +167,7 @@ const ART={
     if(q>3.2&&q<6.9){const[x,y]=q<5.8?walk([[14.3,2.1],[X(A[0])+4,2.1],[X(A[0])+1.4,2.1]],(q-3.2)/1.9):walk([[X(A[0])+1.4,2.1],[X(B[0])+.35,2.1],[X(B[0])+.35,1.6]],(q-5.8)/1.1);person(x,y,F+(q<5.1||q>5.8?Math.abs(Math.sin(q*9))*.1:0),INK)}
     row(2);row(3);
     alpha(1-up,()=>{poly('#1f2a40',[G,5,F],[G+L,5,F],[G+L,5,F+H],[G,5,F+H]);poly('#141a26',[G,0,F],[G,5,F],[G,5,F+H],[G,0,F+H]);
-      for(let k=0;k<7;k++)poly('rgba(143,216,255,.75)',[G+.8+k*2,5,F+1],[G+2.2+k*2,5,F+1],[G+2.2+k*2,5,F+1.9],[G+.8+k*2,5,F+1.9])});
+      for(let k=0;k<7;k++)poly('rgba(116,128,255,.75)',[G+.8+k*2,5,F+1],[G+2.2+k*2,5,F+1],[G+2.2+k*2,5,F+1.9],[G+.8+k*2,5,F+1.9])});
     poly(FIRE,[G,5,F+.1],[G+L,5,F+.1],[G+L,5,F+.35],[G,5,F+.35]);wheels([1.5,2.8,12,13.3]);
     alpha((1-up)**1.5,()=>{box(G-.1,-.1,F+H+up*3,L+.2,5.2,.35,'#34466b');for(const v of[3,8,12])box(G+v,1.7,F+H+.35+up*3,1.4,1.6,.25,'#4a5f8c')});  // roof
     if(q>5&&up>.02)alpha(up,()=>{ // the padlock drops onto the seat that is taken
@@ -199,7 +199,7 @@ const ART={
       if(!solid.has(X+','+(Z+1))){poly(c,[X,0,Z+1],[X,1,Z+1],[X+1,1,Z+1],[X+1,0,Z+1]);if(k>.4)flame(X,0,Z+1,.35+.5*noise(X*3,Z),k*(.45+.5*noise(X,Z*2)))}}
     // fire on the path, and the cube ahead of it
     for(let x=30;x>=-1;x--){const k=heat(x,1.5)*(.35+.65*Math.exp(-(front-x)/7));if(k>.05)for(const y of[1.3,2.7]){const m=noise(x*1.7,y*3);if(m>.35)flame(x+rnd(x+y)*.4,y,0,.3+.55*m*k,k*(.4+.6*m))}}
-    const hop=p<.985?Math.abs(Math.sin(run*1.6))*.5:Math.max(0,Math.sin(t*3))*.35;{const[a,b]=at(run,2.4,.6+hop),G=g.createRadialGradient(a,b,0,a,b,u*3.4);G.addColorStop(0,'rgba(210,235,255,.5)');G.addColorStop(1,'rgba(210,235,255,0)');g.fillStyle=G;g.fillRect(a-u*3.4,b-u*3.4,u*6.8,u*6.8)}box(run-.6,1.8,hop,1.2,1.2,1.2,'#ffffff');
+    const hop=p<.985?Math.abs(Math.sin(run*1.6))*.5:Math.max(0,Math.sin(t*3))*.35;{const[a,b]=at(run,2.4,.6+hop),G=g.createRadialGradient(a,b,0,a,b,u*3.4);G.addColorStop(0,'rgba(206,210,255,.5)');G.addColorStop(1,'rgba(206,210,255,0)');g.fillStyle=G;g.fillRect(a-u*3.4,b-u*3.4,u*6.8,u*6.8)}box(run-.6,1.8,hop,1.2,1.2,1.2,'#ffffff');
     for(let j=0;j<34;j++){const life=(t*(.25+rnd(j)*.3)+rnd(j+9))%1,x=rnd(j+20)*30,k=Math.max(heat(x),S.flare[Math.min(4,x/6|0)]);if(!k)continue;const[a,b]=at(x+Math.sin(t+j)*.6,1,2+life*8),z=Math.max(1.5,u*.16)*(1-life*.6);g.globalAlpha=(1-life)*k;g.fillStyle='#ffb26b';g.fillRect(a,b,z,z)}g.globalAlpha=1},
   land(g,w,h,t){ // a plot is listed, requested and approved; each step is chained as a block that cannot be changed
     const q=t%10.5,u=Math.min(w/21,h/10.4),{at,poly,box,line}=iso(g,u,(w-20.4*u)/2,h/2+.75*u),fade=Math.min(1,q*3,(10.5-q)*2.5);g.globalAlpha=fade;

@@ -186,7 +186,8 @@ a:not(.btn):hover{background-size:100% 2px,100% 1px;color:#ffd08a}
 const gl=!!document.createElement('canvas').getContext('webgl2');
 const showPage=on=>{document.body.classList.toggle('page',on);if(on&&!$('#doc').children.length)buildPage();$('#page').inert=!on;if(on){lastRun();Sound.hush();$('#page').scrollTop=0;$('#page').focus({preventScroll:true});onScroll()}};
 if(!gl)$('#back').remove();
-if(still||!gl){showPage(true);await new Promise(go=>{if(gl)$('#back').onclick=go});showPage(false)}
+if(still||!gl||location.hash==='#work'){showPage(true); // #work opens straight on the page, as the 404 page's link does
+  await new Promise(go=>{if(gl)$('#back').onclick=go});showPage(false)}
 const [THREE,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass}]=await Promise.all(['three',...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass'].map(n=>`three/addons/postprocessing/${n}.js`)].map(m=>import(m)));
 
 // ---- maze ----
@@ -456,7 +457,8 @@ const tops=new THREE.Plane(V(0,1,0),-1.7);
 let swipe;cv.onpointerup=e=>{if(!swipe)return;const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;if(Math.hypot(dx,dy)>40)cheat(Math.abs(dx)>Math.abs(dy)?dx>0?'ArrowRight':'ArrowLeft':dy>0?'ArrowDown':'ArrowUp',true)};
 cv.onpointerdown=e=>{swipe=[e.clientX,e.clientY];ray.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),cam);
   if(!card&&ray.ray.intersectPlane(tops,P)){const x=Math.round(P.x+(C-1)/2),y=Math.round(P.z+(R-1)/2);if(x>=0&&x<C&&y>=0&&y<R&&wall[y*C+x]===LET){ring(y*C+x);return}}
-  if(!playing)return;closeCard();document.activeElement?.blur();if(!ray.ray.intersectPlane(ground,P))return;
+  if(!playing){if(!opening&&!ended)$('#play').click();return} // on the start screen, clicking the maze enters it
+  closeCard();document.activeElement?.blur();if(!ray.ray.intersectPlane(ground,P))return;
   let b=-1,bd=1e9;for(const i of order){const d=(px(i)-P.x)**2+(pz(i)-P.z)**2;if(d<bd){bd=d;b=i}}held=null;target=b};
 const DIR={ArrowUp:-C,w:-C,ArrowDown:C,s:C,ArrowLeft:-1,a:-1,ArrowRight:1,d:1},keyOf=e=>e.key.length===1?e.key.toLowerCase():e.key;let down='';
 addEventListener('keydown',e=>{if(document.body.classList.contains('page')){if(e.key==='Escape')$('#back')?.click();return}

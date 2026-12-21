@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found · Syed Faraz Ahmad</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050609;--fg:#ccd3df;--hi:#fff;--fire:#ff7a2b;--pad:clamp(1.25rem,4vw,3.5rem)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color-scheme:dark}
+body{color:var(--fg);font:400 1.1rem/1.55 Anybody,system-ui,sans-serif;min-height:100dvh;display:grid;align-content:center;gap:1.5rem;padding:2rem var(--pad);overflow-x:hidden}
+h1{color:var(--hi);font-weight:800;font-stretch:125%;line-height:1.04;font-size:clamp(2rem,5.5vw,4.4rem);text-wrap:balance}
+p{max-width:52ch}
+.art{display:block;width:100vw;height:clamp(12rem,42vw,min(56dvh,30rem));margin-inline:calc(var(--pad)*-1);cursor:pointer}
+.go{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{display:inline-block;padding:.75rem 1.3rem;font-weight:650;border:1px solid #4a5362;color:var(--hi);text-decoration:none;transition:translate .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,background .2s}
+.btn:first-child{background:var(--fire);border-color:var(--fire);color:#0b0600}
+.btn:hover{translate:0 -3px;background:var(--hi);border-color:var(--hi);color:#0b0600;box-shadow:0 10px 24px -8px rgb(255 122 43/.75)}
+:focus-visible{outline:2px solid #8a94ff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main style="display:contents">
+  <h1>This page burned down.</h1>
+  <div id="scene"></div>
+  <p>The cube made it out, but whatever was here didn't. The link may be old, or the address mistyped.</p>
+  <div class="go"><a class="btn" href="/">Back to the maze</a><a class="btn" href="/#work">See my work</a></div>
+</main>
+<script src="/content.js"></script>
+<script>
+  // the footer scene from the main page, spelling 404, burning slowly from the left
+  Object.assign(wayOut,{word:'404',flare:[0,0,0],rate:1.1,p:0,to:1});
+  document.body.classList.remove('opening');
+  $('#scene').replaceWith(wayOutArt());
+</script>
+</body>
+</html>
