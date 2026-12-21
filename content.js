@@ -32,7 +32,7 @@ const STORY={
 const $=s=>document.querySelector(s),WORK=Object.keys(PROJECTS),KEYS=[...WORK,...Object.keys(STORY)],get=k=>PROJECTS[k]||STORY[k];
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c.filter(Boolean));return e};
 const anchor=(t,href,className='')=>el('a',{href,textContent:t,className});
-const links=()=>el('div',{className:'links'},anchor(MAIL,'mailto:'+MAIL),anchor('GitHub',GH.slice(0,-1)),anchor('LinkedIn','https://www.linkedin.com/in/farazsahmad/'),anchor('Résumé (PDF)',encodeURI(RESUME)));
+const links=()=>el('div',{className:'links'},el('span',{className:'mail'},anchor(MAIL,'mailto:'+MAIL),el('button',{className:'copy',type:'button',textContent:'Copy',onclick:e=>copyMail(e.currentTarget)})),anchor('GitHub',GH.slice(0,-1)),anchor('LinkedIn','https://www.linkedin.com/in/farazsahmad/'),anchor('Résumé (PDF)',encodeURI(RESUME)));
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a)track(a.href.startsWith('mailto')?'click-email':a.href.includes('.pdf')?'click-resume':'click-'+new URL(a.href,location).hostname)});
 const items=k=>{const line=k==='experience'||k==='education';return el('div',{className:line?'items timeline':'items'},...(line?[...STORY[k].items].reverse():STORY[k].items).map(i=>el('div',{},el('h3',{textContent:i.h}),i.d&&el('p',{className:'when',textContent:i.d}),el('p',{textContent:i.p}))))};
 const facts=k=>el('ul',{},...PROJECTS[k].b.map(x=>el('li',{textContent:x})));
@@ -364,6 +364,48 @@ function term(on){let t=$('#term');
     document.body.append(t);out('Hidden terminal found. Type help to see what it can do.','ok')}
   on??=!t.classList.contains('on');t.classList.toggle('on',on);if(on){setTimeout(()=>t.querySelector('input').focus(),50);award('hacker')}else t.querySelector('input').blur()}
 addEventListener('keydown',e=>{if((e.key==='`'||e.key==='~')&&!e.target.closest?.('input,textarea')){e.preventDefault();e.stopImmediatePropagation();term()}else if(e.key==='Escape'&&$('#term')?.classList.contains('on')){e.stopImmediatePropagation();term(false)}},true);
+
+function toast(t){const e=$('#tip');if(!e)return;e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2600)}
+function copyMail(b){navigator.clipboard?.writeText(MAIL).then(()=>{b.textContent='Copied';b.classList.add('done');toast('Email copied: '+MAIL);track('copy-email');setTimeout(()=>{b.textContent='Copy';b.classList.remove('done')},2000)},()=>toast(MAIL))}
+
+// high contrast: brighter text, solid backgrounds. Remembers the choice; follows the system setting by default
+function contrast(on){on??=!document.documentElement.classList.contains('hc');document.documentElement.classList.toggle('hc',on);try{localStorage.hc=on?'1':'0'}catch{}document.querySelectorAll('.hcBtn').forEach(b=>b.setAttribute('aria-pressed',on));return on}
+contrast(localStorage.hc?localStorage.hc==='1':matchMedia('(prefers-contrast: more)').matches);
+
+// keyboard shortcuts card: press ?
+function shortcuts(on){let k=$('#keys');if(!k){k=el('div',{id:'keys',role:'dialog','aria-label':'Keyboard shortcuts',onclick:e=>{if(e.target===k)shortcuts(false)}},el('div',{},el('h3',{textContent:'Keyboard shortcuts'}),
+    el('dl',{},...[['Arrow keys','Move the cube'],['Click','Run to that spot'],['Esc','Close a card, or go back'],['~','Open the hidden terminal'],['C','High contrast on or off'],['?','Show this card']].flatMap(([a,b])=>[el('dt',{},el('kbd',{textContent:a})),el('dd',{textContent:b})])),
+    el('p',{textContent:'There is also a secret code. Arcade players might know it.'})));document.body.append(k)}
+  on??=!k.classList.contains('on');k.classList.toggle('on',on)}
+addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='?'){e.preventDefault();e.stopImmediatePropagation();shortcuts()}else if(e.key==='Escape'&&$('#keys')?.classList.contains('on')){e.stopImmediatePropagation();shortcuts(false)}
+  else if(e.key==='c'||e.key==='C'){toast(contrast()?'High contrast on.':'High contrast off.')}},true);
+
+// for developers who open the console
+console.log('%c\n █▀▀ ▄▀█ █▀█ ▄▀█ ▀█\n █▀  █▀█ █▀▄ █▀█ █▄\n','color:#ff7a2b;font:700 14px monospace');
+console.log('%cLooking under the hood? Press ~ on the page for the real terminal. Or just email me: '+MAIL,'color:#8a94ff;font:13px sans-serif');
+
+// the tab title, when someone leaves mid-run
+const TITLE=document.title;document.addEventListener('visibilitychange',()=>{const s=window.Fire?.state;document.title=document.hidden&&s?.playing&&!s.ended?'🔥 The fire is still burning…':TITLE});
+
+// the tab icon: a flickering pixel flame; during a run it shows how many lights are left
+{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),link=document.createElement('link');link.rel='icon';document.head.append(link);let f=0;
+  const F=['..X.....|..XX....|.XXX..X.|.XXXX.X.|XXXXXXX.|XXXXXXXX|XXXXXXXX|.XXXXXX.','...X....|..XX....|..XXX...|.XXXX.X.|.XXXXXX.|XXXXXXXX|XXXXXXXX|.XXXXXX.'];
+  const draw=()=>{const s=window.Fire?.state,left=s?.playing&&!s.ended?Math.max(0,GOAL-(s.found||0)):0;g.clearRect(0,0,32,32);
+    F[f++%2].split('|').forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='X'){g.fillStyle=y<3?'#ffd08a':y<6?'#ff7a2b':'#c2410c';g.fillRect(x*4,y*4,4,4)}}));
+    if(left){g.fillStyle='#050609';g.fillRect(14,14,18,18);g.fillStyle='#fff';g.font='700 17px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(left>9?'9+':left,23,24)}
+    link.href=c.toDataURL()};
+  draw();if(!still)setInterval(draw,400)}
+
+// an ember trail behind the mouse on the one-page version
+if(!still&&matchMedia('(pointer:fine)').matches){const c=el('canvas',{className:'embers'}),g=c.getContext('2d'),P=[];let run=false;document.body.append(c);
+  const size=()=>{c.width=innerWidth;c.height=innerHeight};size();addEventListener('resize',size);
+  const loop=()=>{g.clearRect(0,0,c.width,c.height);for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy-=.04;p.l-=.022;if(p.l<=0){P.splice(i,1);continue}g.globalAlpha=p.l;g.fillStyle=p.l>.6?'#ffd08a':'#ff7a2b';g.fillRect(p.x,p.y,p.s*p.l+1,p.s*p.l+1)}
+    g.globalAlpha=1;if(P.length)requestAnimationFrame(loop);else run=false};
+  addEventListener('mousemove',e=>{if(!document.body.classList.contains('page'))return;for(let i=0;i<2;i++)P.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.2,vy:Math.random()*-.6,l:1,s:2+Math.random()*3});if(P.length>80)P.splice(0,P.length-80);if(!run){run=true;requestAnimationFrame(loop)}})}
+
+// printing the page gives a plain résumé-style layout; build the page first if only the maze was open
+addEventListener('beforeprint',()=>{if(!$('#doc').children.length)buildPage()});
 
 function lastRun(){
   const box=$('.run');if(!box)return;let last,best=0;try{last=JSON.parse(localStorage[LS('mazeLast')]||'null');best=+localStorage[LS('mazeBest')]||0}catch{}

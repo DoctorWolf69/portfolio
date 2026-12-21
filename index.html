@@ -188,6 +188,34 @@ button#where{text-align:left;cursor:pointer}button#where:hover b{color:var(--fir
 #award em{font-style:normal;font-size:.78rem;font-weight:700;color:var(--c);margin-top:.15rem}
 @media(max-width:560px) and (max-height:700px){#intro .tz,#intro .cubes{display:none}}
 @media(max-width:560px){.burn{flex-wrap:nowrap}.burn span{display:none}.burn input{flex:1;width:auto;min-width:0}.ended .trophies.mini li:not(.got){display:none}#intro .go{flex-wrap:wrap}#tour{order:3;flex-basis:100%}}
+/* copy email */
+.mail{display:inline-flex;align-items:center;gap:.45rem}.copy{padding:.15rem .5rem;font:700 .72rem Anybody,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border:1px solid #2a3140;transition:color .2s,border-color .2s,background .2s}
+.copy:hover{color:var(--fire);border-color:var(--fire)}.copy.done{color:#0b0600;background:#7dffb0;border-color:#7dffb0}
+/* contrast toggle */
+.hcBtn{display:flex;align-items:center;gap:.4rem;color:var(--dim);font:600 .85rem Anybody,sans-serif;padding:.4rem .6rem;border:1px solid #2a3140}.hcBtn i{width:.9rem;height:.9rem;border-radius:50%;border:2px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.hcBtn:hover,.hcBtn[aria-pressed=true]{color:var(--hi);border-color:var(--hi)}
+@media(max-width:560px){.hcBtn span{display:none}}
+html.hc{--fg:#fff;--dim:#e2e6ee;--accent:#b9bfff;--me:#efd9ff}
+html.hc :is(#card,#end,#intro,#top){background:#000!important}html.hc #labels span{background:#000;border:1px solid #fff}
+html.hc :is(.tile,.trophies li,.copy,.hcBtn,#jump){border-color:#9aa3b2!important}html.hc .trophies li{color:#cfd5de}html.hc #doc :is(p,li,dd){color:#fff}
+html.hc :focus-visible{outline:3px solid #fff!important;outline-offset:3px}
+/* keyboard shortcuts card */
+#keys{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:rgb(0 0 0/.6);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}#keys.on{opacity:1;visibility:visible}
+#keys>div{background:#08090e;border:1px solid #2a3140;border-top:3px solid var(--fire);padding:1.5rem 1.8rem;min-width:min(26rem,90vw);translate:0 10px;transition:translate .3s cubic-bezier(.2,1.4,.4,1)}#keys.on>div{translate:0}
+#keys h3{color:var(--hi);font-stretch:125%;margin-bottom:1rem}#keys dl{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1.2rem;align-items:center}#keys dd{color:var(--fg)}#keys p{color:var(--dim);font-size:.85rem;margin-top:1.1rem}
+kbd{display:inline-block;min-width:1.8rem;text-align:center;padding:.15rem .5rem;font:700 .8rem ui-monospace,Consolas,monospace;color:var(--hi);background:#151a24;border:1px solid #2a3140;border-bottom-width:3px}
+/* ember cursor */
+.embers{position:fixed;inset:0;z-index:5;pointer-events:none}
+/* printing: a plain, readable résumé-style page */
+@media print{
+  html,body{background:#fff!important;color:#000!important;height:auto!important;overflow:visible!important}
+  #view,#labels,#danger,#intro,#hud,#card,#end,#tip,#award,#top,#term,#keys,canvas,.embers,.confetti,.go,.run,.cubes,.copy,.burn,#fuse{display:none!important}
+  #page{position:static!important;inset:auto!important;opacity:1!important;visibility:visible!important;overflow:visible!important;height:auto!important;max-height:none!important}
+  #page *{color:#000!important;background:none!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important;translate:none!important;transform:none!important;opacity:1!important;filter:none!important;-webkit-text-fill-color:#000!important}
+  #doc a[href^="http"]::after,#doc a[href^="mailto"]::after{content:" (" attr(href) ")";font-size:.8em}
+  #doc{padding:0!important}section{padding:1rem 0!important;break-inside:auto}article{break-inside:avoid;padding:.8rem 0!important;border-top:1px solid #bbb!important;grid-template-columns:1fr!important}
+  h2{font-size:20pt!important}h3{font-size:14pt!important}.tile{border:1px solid #999!important}.tile::before{display:none!important}.status{border:1px solid #999!important}.status i{display:none}
+}
 /* tour: a bar on the card counts down to the next stop */
 #tour span{color:var(--dim);font-weight:500}
 #card.timer::before{content:"";position:absolute;top:4.6rem;left:var(--pad);height:3px;background:var(--fire);box-shadow:0 0 10px var(--fire);animation:countdown var(--tour) linear both}
@@ -238,7 +266,7 @@ button#where{text-align:left;cursor:pointer}button#where:hover b{color:var(--fir
 <section id="card" aria-live="polite" inert></section>
 <section id="end" inert></section>
 <div id="tip" role="status"></div><div id="award" role="status"></div>
-<div id="page" tabindex="-1" inert><div id="top"><button id="where" aria-label="Jump to a section" onclick="jumpMenu()"></button><div id="jump" hidden></div><span id="best"></span><button class="btn" id="back">Play the maze</button><div id="fuse" aria-hidden="true"><i></i><b></b></div></div><main id="doc"></main></div>
+<div id="page" tabindex="-1" inert><div id="top"><button id="where" aria-label="Jump to a section" onclick="jumpMenu()"></button><div id="jump" hidden></div><span id="best"></span><button class="hcBtn" aria-pressed="false" aria-label="High contrast" title="" onclick="contrast()"><i></i><span>Contrast</span></button><button class="btn" id="back">Play the maze</button><div id="fuse" aria-hidden="true"><i></i><b></b></div></div><main id="doc"></main></div>
 <noscript>Syed Faraz Ahmad, computer science at NIT Delhi. github.com/DoctorWolf69, farazsahmad8502@gmail.com</noscript>
 <script src="content.js"></script>
 <script src="sound.js"></script>
@@ -359,12 +387,12 @@ function tick(){
   quiet=burning?0:quiet+1;if(lit&&!wave&&!opening&&quiet>(playing?30:12))ignite();
 }
 function caught(){
-  Sound.caught();score.caught++;time+=5;flash=1;target=-1;path=[];held=null;me=prev=home;
+  navigator.vibrate?.(220);Sound.caught();score.caught++;time+=5;flash=1;target=-1;path=[];held=null;me=prev=home;
   const[hx,hy]=xy(home);for(let i=0;i<N;i++)if(st[i]===1){const[x,y]=xy(i);if(Math.hypot(x-hx,y-hy)<9){st[i]=2;age[i]=0}}
   tip('The fire caught you. 5 seconds added.',true);
 }
 function mark(k){
-  if(found.has(k))return;found.add(k);splits[k]=time;const g=ghostRun?.splits?.[k];if(g!=null&&!tourOn){const d=time-g,e=$('#split');e.textContent=(d<0?'−':'+')+clock(Math.abs(d));e.className=d<0?'on ahead':'on';clearTimeout(e.t);e.t=setTimeout(()=>{e.className='';setTimeout(()=>e.textContent='',300)},2600)}Sound.found(found.size);const j=KEYS.indexOf(k);labels[j].classList.add('found');dotsUI[j].classList.add('found');showCount();
+  if(found.has(k))return;found.add(k);splits[k]=time;const g=ghostRun?.splits?.[k];if(g!=null&&!tourOn){const d=time-g,e=$('#split');e.textContent=(d<0?'−':'+')+clock(Math.abs(d));e.className=d<0?'on ahead':'on';clearTimeout(e.t);e.t=setTimeout(()=>{e.className='';setTimeout(()=>e.textContent='',300)},2600)}Sound.found(found.size);navigator.vibrate?.([30,60,30]);const j=KEYS.indexOf(k);labels[j].classList.add('found');dotsUI[j].classList.add('found');showCount();
   warn=found.size===Math.round(GOAL*.3)?'The fire is getting faster.':found.size===Math.round(GOAL*.6)?`The fire is at full speed. ${GOAL-found.size} lights left.`:warn;
   if(found.size>=GOAL&&!allDone){score.escaped++;allDone=true}
 }
