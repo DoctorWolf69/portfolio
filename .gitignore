@@ -1,0 +1,12 @@
+# only the site itself is tracked
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/content.js
+!/sound.js
+!/shared.css
+!/404.html
+!/share.png
+!/sw.js
+!/Syed-Faraz-Ahmad-Resume.pdf
