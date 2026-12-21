@@ -245,9 +245,18 @@ requestAnimationFrame(paintArt);
 // ---- the page for people who skip the game ----
 // the name catches fire letter by letter
 function ignited(t){let n=0;const h=el('h1',{},...t.split(' ').flatMap((w,j)=>[j?' ':'',el('span',{},...[...w].map(c=>{const i=el('i',{textContent:c});i.style.setProperty('--i',n++);return i}))]));h.setAttribute('aria-label',t);return h}
+// the top bar names the section you are in, and in Projects which one; a change slides the old label out and the new one in
+let shown='';
+function where(pg){
+  const H=pg.clientHeight,s=[...$('#doc').children].filter(e=>e.getBoundingClientRect().top<H*.35).at(-1),bits=[];
+  if(s&&s.tagName==='SECTION'){bits.push(s.querySelector('h2').textContent);const A=[...s.querySelectorAll('article')],i=A.findLastIndex(a=>a.getBoundingClientRect().top<H*.5),n=x=>String(x).padStart(2,'0');if(i>=0)bits.push(`${n(i+1)} / ${n(A.length)}`,A[i].querySelector('h3').textContent)}
+  const key=bits.join('|');if(key===shown)return;shown=key;const box=$('#where');
+  for(const old of box.children){old.className='out';setTimeout(()=>old.remove(),still?0:450)}
+  if(bits.length)box.append(el('span',{className:'in'},el('b',{textContent:bits[0]}),bits[1]&&el('i',{textContent:bits[1]}),bits[2]&&el('em',{textContent:bits[2]})));
+}
 // tells the CSS how far each thing has scrolled into view
 function onScroll(){
-  if(still)return;const pg=$('#page'),H=pg.clientHeight,A=[...pg.querySelectorAll('article')],set=(e,k,v)=>e.style.setProperty(k,v.toFixed(3));
+  const pg0=$('#page');if(pg0.clientHeight)where(pg0);if(still)return;const pg=$('#page'),H=pg.clientHeight,A=[...pg.querySelectorAll('article')],set=(e,k,v)=>e.style.setProperty(k,v.toFixed(3));
   const all=[...A,...pg.querySelectorAll('#doc h2,#doc .items>div')],end=pg.scrollTop+H>=pg.scrollHeight-4;
   // offsetTop ignores the moves the effects make themselves, so nothing jitters; sticky projects need the real position
   const base=pg.getBoundingClientRect().top,top=e=>e.tagName==='ARTICLE'?e.getBoundingClientRect().top-base:e.offsetTop+(e.offsetParent===pg?0:e.offsetParent.offsetTop)-pg.scrollTop;

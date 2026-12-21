@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050609;--fg:#ccd3df;--dim:#8e97a6;--hi:#fff;--accent:#8fd8ff;--me:#dcb0ff;--err:#ff8574;--fire:#ff7a2b;--pad:clamp(1.25rem,4vw,3.5rem)}
+:root{--bg:#050609;--fg:#ccd3df;--dim:#8e97a6;--hi:#fff;--accent:#8a94ff;--me:#dcb0ff;--err:#ff8574;--fire:#ff7a2b;--pad:clamp(1.25rem,4vw,3.5rem)}
 *{box-sizing:border-box;margin:0}
 html{background:var(--bg);color-scheme:dark}
 body{color:var(--fg);font:400 1.05rem/1.55 Anybody,system-ui,sans-serif;height:100dvh;overflow:hidden;font-variant-ligatures:none}
@@ -124,6 +124,17 @@ a:not(.btn):hover{background-size:100% 2px,100% 1px;color:#ffd08a}
 #where .in i{animation:slot-in .5s .06s cubic-bezier(.2,.9,.3,1.2) both}#where .in em{animation:slot-in .5s .12s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes slot-in{from{translate:0 110%;opacity:0;filter:blur(4px)}}@keyframes slot-out{to{translate:0 -110%;opacity:0;filter:blur(4px)}}
 @media(max-width:560px){#where em{display:none}#where b{font-size:1rem}}
+/* experience and education as a timeline: oldest first, a dot per step, the latest one pulsing */
+.timeline{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));column-gap:0}
+:is(#doc,#card) .timeline>div{display:flex;flex-direction:column;position:relative;border-top:2px solid rgb(220 176 255/.22);padding:1.5rem 2rem 0 0}
+.timeline>div::after{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;background:var(--me);rotate:45deg;box-shadow:0 0 14px var(--me)}
+.timeline>div:last-child::after{animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 0 6px rgb(220 176 255/.15),0 0 22px var(--me)}}
+.timeline .when{order:-1;color:var(--me);font-weight:650;margin:0 0 .35rem!important}
+@media(max-width:760px){
+  :is(#doc,#card) .timeline>div{border-top:0;border-left:2px solid rgb(220 176 255/.22);padding:0 0 1.6rem 1.5rem}
+  .timeline>div::after{top:.3rem;left:-7px}#doc .timeline>div::before{display:none}
+}
 /* the way out */
 #doc:has(.way){padding-bottom:1.5rem}
 .way .art{width:100vw;height:clamp(10.5rem,38vw,min(64dvh,36rem));margin:1.5rem calc(50% - 50vw) 0}
@@ -305,8 +316,8 @@ ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.toneMapping=THREE.ACESFilm
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x050609);
 const cam=new THREE.PerspectiveCamera(42,1,.5,600),comp=new EffectComposer(ren),bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.42,.5,.9);
 comp.addPass(new RenderPass(scene,cam));comp.addPass(bloom);comp.addPass(new OutputPass());
-scene.add(new THREE.HemisphereLight(0x9db4e0,0x0a0c12,.9));
-const sun=new THREE.DirectionalLight(0xbfd0ff,1.5);sun.position.set(-20,40,18);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xa4a7e4,0x0a0c12,.9));
+const sun=new THREE.DirectionalLight(0xc8caff,1.5);sun.position.set(-20,40,18);scene.add(sun);
 const box=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),M=new THREE.Matrix4(),V=(x,y,z)=>new THREE.Vector3(x,y,z),Q=new THREE.Quaternion(),K=new THREE.Color();
 const walls=[...wall.keys()].filter(i=>wall[i]),blocks=new THREE.InstancedMesh(box,new THREE.MeshLambertMaterial(),walls.length);
 const tint=[];walls.forEach((i,j)=>{const n=wall[i]===LET;tint.push(n?.62:.045+Math.random()*.02);blocks.setMatrixAt(j,M.compose(V(px(i),0,pz(i)),Q,V(1,n?1.7:.8,1)));blocks.setColorAt(j,K.setScalar(.05))});scene.add(blocks);
@@ -317,16 +328,16 @@ const flames=new THREE.InstancedMesh(box,new THREE.MeshBasicMaterial(),N);flames
 const E=420,ep=new Float32Array(E*3).fill(-5000),ev=Array.from({length:E},()=>({l:0,s:0,w:0})),eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(ep,3));
 const EMBER=new THREE.Color(5,1.7,.4),EMBER_BLUE=new THREE.Color(.6,2.4,5),embers=new THREE.Points(eg,new THREE.PointsMaterial({color:EMBER.clone(),size:.11,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));embers.frustumCulled=false;scene.add(embers);
 const hero=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,2.4,2.8)}));scene.add(hero);
-const lamp=new THREE.PointLight(0xd8ecff,14,9,1.6);scene.add(lamp);
+const lamp=new THREE.PointLight(0xdcdcff,14,9,1.6);scene.add(lamp);
 const bait=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),new THREE.MeshBasicMaterial({color:new THREE.Color(1.4,1.6,2)}));bait.visible=false;scene.add(bait);
 const train=new THREE.Group();{const part=(w,h,d,c,x,y,z=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);train.add(m)},glass=new THREE.Color(.6,1.5,2.4),orange=new THREE.Color(2.2,.7,.15);
   for(let k=0;k<4;k++){const x=-k*4.6;part(4.2,1.3,1.5,0x34466b,x,1.15);part(4.25,.12,1.55,orange,x,.72);for(let j=0;j<4;j++)part(.6,.36,1.56,glass,x-1.5+j,1.38);for(const s of[-1.4,1.4])part(.5,.5,1.6,0x111520,x+s,.35)}
   part(1.4,1.1,1.45,0x34466b,2.6,1.05);part(.5,.5,1.2,glass,3.2,1.5);part(.12,.3,.5,new THREE.Color(4,3.6,2.6),3.4,.85);train.visible=false;scene.add(train)}
 const L=order.reduce((a,i)=>{const d=i=>Math.hypot(px(i),pz(i)-8.5);return d(i)<d(a)?i:a}),spark=new THREE.Mesh(new THREE.BoxGeometry(.45,.45,.45),new THREE.MeshBasicMaterial({color:new THREE.Color(5,2,.5)}));spark.visible=false;scene.add(spark);
-const dots=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,.05,.14),new THREE.MeshBasicMaterial({color:0xbfdcff}),200);dots.frustumCulled=false;scene.add(dots);
-const beams=spots.map((i,j)=>{const me=KEYS[j]in STORY;const m=new THREE.Mesh(new THREE.CylinderGeometry(.16,.3,9,12,1,true).translate(0,4.5,0),new THREE.MeshBasicMaterial({color:me?new THREE.Color(1.35,.55,2.1):new THREE.Color(.5,1.35,2.2),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-  m.position.set(px(i),0,pz(i));const b=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,.9),new THREE.MeshBasicMaterial({color:me?new THREE.Color(1.6,.8,2.4):new THREE.Color(.7,1.6,2.4)}));m.add(b);scene.add(m);return m});
-const DASH=new THREE.Color(2.6,2.2,.5),GREEN=new THREE.Color(.35,2,.8),GOLD=new THREE.Color(3,1.9,.35),ICE=new THREE.Color(.5,1.5,2.6),WHITE=new THREE.Color(2.2,2.4,2.8);
+const dots=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,.05,.14),new THREE.MeshBasicMaterial({color:0xc6caff}),200);dots.frustumCulled=false;scene.add(dots);
+const beams=spots.map((i,j)=>{const me=KEYS[j]in STORY;const m=new THREE.Mesh(new THREE.CylinderGeometry(.16,.3,9,12,1,true).translate(0,4.5,0),new THREE.MeshBasicMaterial({color:me?new THREE.Color(1.35,.55,2.1):new THREE.Color(.3,.55,3),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  m.position.set(px(i),0,pz(i));const b=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,.9),new THREE.MeshBasicMaterial({color:me?new THREE.Color(1.6,.8,2.4):new THREE.Color(.45,.7,3.2)}));m.add(b);scene.add(m);return m});
+const DASH=new THREE.Color(2.6,2.2,.5),GREEN=new THREE.Color(.35,2,.8),GOLD=new THREE.Color(3,1.9,.35),ICE=new THREE.Color(.65,.85,2.7),WHITE=new THREE.Color(2.2,2.4,2.8);
 for(const it of loot){place(it);it.m=new THREE.Mesh(new THREE.BoxGeometry(...(it.p?[.5,.5,.5]:[.3,.3,.3])),new THREE.MeshBasicMaterial({color:it.p?GREEN:GOLD}));scene.add(it.m);
   if(it.p){it.b=el('button',{tabIndex:-1,className:'pw',textContent:POWER[it.p].t,onclick:()=>{if(playing){closeCard();held=null;target=it.i}}});$('#labels').append(it.b)}}
 const labels=KEYS.map(k=>{const b=document.createElement('button');b.tabIndex=-1;b.textContent=nameOf(k);b.className=k in STORY?'me':'';b.onclick=()=>goTo(k);$('#labels').append(b);return b});
@@ -363,7 +374,7 @@ function sweep(dt){
   if(w.fire&&w.r>22)document.body.classList.remove('opening');
   if(w.r>(w.fire?46:w.max||80)){if(w.fire)endOpening();else wave=null}
 }
-function endOpening(){if(!opening)return;opening=false;wave=null;lume.fill(1);st.fill(0);spark.visible=false;lamp.color.set(0xd8ecff);lamp.distance=9;document.body.classList.remove('opening');for(let k=0;k<3;k++)ignite()}
+function endOpening(){if(!opening)return;opening=false;wave=null;lume.fill(1);st.fill(0);spark.visible=false;lamp.color.set(0xdcdcff);lamp.distance=9;document.body.classList.remove('opening');for(let k=0;k<3;k++)ignite()}
 for(const e of['pointerdown','keydown'])addEventListener(e,endOpening); // any click or key skips it
 function drop(dt){
   T+=dt;const u=Math.min(1,Math.max(0,(T-.3)/.85));spark.visible=u<1;spark.position.set(px(L),26*(1-u*u)+.3,pz(L));spark.rotation.set(T*5,T*4,0);
@@ -386,7 +397,7 @@ function frame(now){
   embers.material.color.copy(blue?EMBER_BLUE:EMBER);
   bait.visible=!!decoy;if(decoy){bait.position.set(px(decoy.prev)+(px(decoy.i)-px(decoy.prev))*f,.38+.12*Math.abs(Math.sin(now*.012)),pz(decoy.prev)+(pz(decoy.i)-pz(decoy.prev))*f);bait.rotation.y=now*.004}
   train.visible=!!rail;if(rail){rail.x+=dt*22;train.position.set(rail.x,0,rail.z);for(let i=0;i<N;i++)if(st[i]===1&&Math.abs(pz(i)-rail.z)<2.6&&px(i)<rail.x+3&&px(i)>rail.x-18){st[i]=2;age[i]=0;flare[i]=.6}if(rail.x>hero.position.x+46)rail=null}
-  hero.material.color.copy(shield&&(shield>18||shield%4>1)?GREEN:dash?DASH:WHITE);lamp.color.set(opening?0xff8a3c:shield?0x7dffb0:0xd8ecff);
+  hero.material.color.copy(shield&&(shield>18||shield%4>1)?GREEN:dash?DASH:WHITE);lamp.color.set(opening?0xff8a3c:shield?0x7dffb0:0xdcdcff);
   for(const it of loot){const near=it.i>=0&&(it.p?playing||ended:playing&&Math.hypot(px(it.i)-hero.position.x,pz(it.i)-hero.position.z)<6.5);it.m.visible=near;if(near){it.m.position.set(px(it.i),.6+.15*Math.sin(now*.004+it.i),pz(it.i));it.m.rotation.set(now*.0012,now*.002,0)}}
   shot(now,dt);
   for(const it of loot)if(it.b){P.copy(it.m.position).setY(1.4).project(cam);const x=(P.x+1)/2*W,y=(1-P.y)/2*H,on=playing&&!card&&it.i>=0&&P.z<1&&x>10&&x<W-10&&y>90&&y<H;it.b.style.visibility=on?'visible':'hidden';if(on)it.b.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-100%)`}
