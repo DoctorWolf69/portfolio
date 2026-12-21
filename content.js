@@ -47,6 +47,18 @@ function iso(g,u,x0,y0){
   const poly=(c,...p)=>{path(p,1);g.fillStyle=c;g.fill()},side=(c,d,...p)=>{poly(c,...p);if(d)poly(`rgba(5,6,9,${d})`,...p)};
   return{at,poly,side,line:(c,...p)=>{path(p);g.strokeStyle=c;g.stroke()},ball:(x,y,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(...at(x,y,z),r*u,0,7);g.fill()},
     box(x,y,z,a,b,c,col){side(col,.42,[x,y,z],[x,y+b,z],[x,y+b,z+c],[x,y,z+c]);side(col,.22,[x,y+b,z],[x+a,y+b,z],[x+a,y+b,z+c],[x,y+b,z+c]);side(col,0,[x,y,z+c],[x,y+b,z+c],[x+a,y+b,z+c],[x+a,y,z+c])}}}
+// a head built from a few outlines, with the features pushed in and out of the front
+let head;
+function makeHead(){
+  const mix=(T,y)=>{for(let i=1;i<T.length;i++)if(y<=T[i][0]){const[a,b]=T[i-1],[c,d]=T[i],k=(y-a)/(c-a),e=k*k*(3-2*k);return b+(d-b)*e}return 0};
+  const wide=[[-1.2,0],[-1.12,.36],[-.92,.62],[-.55,.77],[-.1,.77],[.3,.71],[.6,.59],[.85,.42],[1.02,.24],[1.1,0]],front=[[-1.2,0],[-1.12,.38],[-.92,.62],[-.55,.78],[-.1,.76],[.3,.76],[.6,.76],[.85,.72],[1.02,.52],[1.1,0]],back=[[-1.2,0],[-1.12,.4],[-.92,.7],[-.55,.92],[-.1,.9],[.3,.66],[.6,.4],[.85,.2],[1.02,.1],[1.1,0]];
+  const bump=(x,y,X,Y,a,b,k)=>k*Math.exp(-(((x-X)/a)**2)-((y-Y)/b)**2),both=(x,y,X,...r)=>bump(x,y,X,...r)+bump(x,y,-X,...r);
+  const face=(x,y)=>bump(x,y,0,.17,.13,.13,.27)+bump(x,y,0,-.05,.085,.24,.15)+both(x,y,.11,.21,.07,.06,.07)+both(x,y,.31,-.14,.17,.1,-.15)+both(x,y,.31,-.13,.09,.05,.06)+both(x,y,.29,-.34,.2,.07,.07)+both(x,y,.45,.16,.16,.16,.06)+bump(x,y,0,.47,.2,.045,.075)+bump(x,y,0,.535,.22,.02,-.06)+bump(x,y,0,.6,.17,.05,.075)+bump(x,y,0,.72,.2,.05,-.04)+bump(x,y,0,.92,.2,.12,.08);
+  const A=36,V=34,pts=[],faces=[],spot=(x,y)=>{const W=mix(wide,y)||1;return[x,y,mix(front,y)*Math.sqrt(Math.max(0,1-(x/W)**2))**.8+face(x,y)]};
+  for(let j=0;j<=V;j++){const y=-1.2+2.3*j/V;for(let i=0;i<A;i++){const s=i/A*2-1,a=Math.PI*Math.sign(s)*Math.abs(s)**1.45,x=mix(wide,y)*Math.sin(a),c=Math.cos(a);pts.push([x,y,c>0?mix(front,y)*c**.8+face(x,y)*Math.min(1,c*2):mix(back,y)*c])}}
+  for(let j=0;j<V;j++)for(let i=0;i<A;i++){const n=(i+1)%A,I=[j*A+i,j*A+n,(j+1)*A+n,(j+1)*A+i],[a,b,c,d]=I.map(k=>pts[k]),u=c.map((v,k)=>v-a[k]),v=d.map((w,k)=>w-b[k]),N=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...N)||1,y=(a[1]+c[1])/2,x=(a[0]+c[0])/2,z=(a[2]+c[2])/2;
+    faces.push({i:I,n:N.map(k=>k/l),y,dark:z>.4&&(Math.abs(y-.535)<.03&&Math.abs(x)<.23||Math.abs(y+.33)<.035&&Math.abs(Math.abs(x)-.3)<.15)||y<-.62-.25*Math.max(0,.6-Math.abs(x))||z<-.05&&y<.45})}
+  return{pts,faces,eyes:[spot(-.3,-.13),spot(.3,-.13)]}}
 function padlock(g,a,b,s){g.strokeStyle=INK;g.lineWidth=Math.max(1.5,s*.33);g.beginPath();g.arc(a,b-s*.55,s*.55,Math.PI,0);g.lineTo(a+s*.55,b);g.moveTo(a-s*.55,b-s*.55);g.lineTo(a-s*.55,b);g.stroke();g.fillStyle=INK;g.fillRect(a-s,b-s*.1,s*2,s*1.35);g.fillStyle=FIRE;g.fillRect(a-s*.16,b+s*.3,s*.32,s*.55)}
 const ART={
   nifty(g,w,h,t){ // made-up candles sliding past, with a marker under each low
@@ -58,25 +70,29 @@ const ART={
   voice(g,w,h,t){ // the caller speaks in white, then the agent answers in blue
     const n=44,s=w/n,q=t%6,agent=q>2.4,env=Math.min(1,(agent?q-2.4:q)*3,(agent?6-q:2.4-q)*3);
     for(let i=0;i<n;i++){const d=Math.abs(i/n-.5)*2,v=(.12+.88*env*Math.abs(Math.sin(t*(agent?5:7)+i*.55)*Math.sin(t*3.1+i*.21)))*(1-d*d*.85)*h*.85;g.fillStyle=agent?BLUE:INK;g.fillRect(i*s+s*.2,(h-v)/2,s*.55,v)}},
-  attendance(g,w,h,t){ // a scan, then a verdict: a live face has depth and moves, a photo is flat
-    const q=t%5,fake=t%10>5,c=q<2.6?INK:fake?FIRE:BLUE,cx=w*.4,cy=h/2,r=h*.38,b=r*1.15,l=r*.25;
-    for(let y=-1;y<=1;y+=.11)for(let x=-.76;x<=.76;x+=.11){const e=(x/.76)**2+y*y;if(e>1)continue;
-      const mark=Math.hypot(Math.abs(x)-.3,y+.18)<.12||Math.abs(y-.48)<.06&&Math.abs(x)<.28,z=fake?.5:.35+.65*Math.sqrt(1-e),p=r*(mark?.09:.05);
-      g.globalAlpha=mark?1:z*.6;g.fillStyle=c;g.fillRect(cx+x*r-p/2+(fake?0:Math.sin(t*1.2)*r*.07*z),cy+y*r-p/2,p,p)}
-    g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=2;
-    for(const[X,Y]of[[1,1],[1,-1],[-1,1],[-1,-1]]){g.beginPath();g.moveTo(cx+X*b,cy+Y*(b-l));g.lineTo(cx+X*b,cy+Y*b);g.lineTo(cx+X*(b-l),cy+Y*b);g.stroke()}
-    if(q<2.6){g.fillStyle=BLUE;g.fillRect(cx-b,cy-b+2*b*Math.abs(Math.sin(q*1.2)),2*b,2)}
-    else{g.fillStyle=c;g.font='650 17px Anybody,sans-serif';g.fillText(fake?'Photo rejected':'Live face',cx+b+16,cy+6)}},
-  credgraph(g,w,h,t){ // accounts as dominoes: one weak login falls and takes everything behind it
-    const q=t%10.5,u=Math.min(w/20.6,h/9.8),{at,side,line,poly}=iso(g,u,(w-20*u)/2,h/2+.2*u),lanes=[.2,2.5,4.8],X=k=>3.4+k*2.45;
-    const back=k=>ease((q-7.8-(5-k)*.13)/.6),fall=(s,d)=>cl((q-s)/d)**2;
-    poly('#0d121c',[-.8,-.6,0],[-.8,7.1,0],[17.4,7.1,0],[17.4,-.6,0]);
-    for(const y of lanes)line(q>2.9&&q<8?FIRE:LOW,[.6,3.4,0],[2,y+.7,0],[X(4)+.4,y+.7,0]);                    // what can reset what
-    const slab=(x,y,T,b,H,a,c)=>{const v=(dx,yy,dz)=>[x+T+(dx-T)*Math.cos(a)+dz*Math.sin(a),yy,-(dx-T)*Math.sin(a)+dz*Math.cos(a)]; // tips over its far bottom edge
-      side(c,0,v(0,y,H),v(0,y+b,H),v(T,y+b,H),v(T,y,H));side(c,.32,v(0,y,0),v(0,y+b,0),v(0,y+b,H),v(0,y,H));side(c,.12,v(0,y+b,0),v(T,y+b,0),v(T,y+b,H),v(0,y+b,H))};
-    lanes.forEach((y,l)=>{for(let k=4;k>=0;k--){const s=2.85+k*.3+l*.07,f=fall(s,.45)*(1-back(k));slab(X(k),y,.5,1.45,2.3,f*(k===4?1.5:1.02),f>.03?FIRE:k%2?BLUE:'#bfe6fa')}});
-    const f=fall(2.2,.75)*(1-back(-1)),weak=q>1&&q<8.6;slab(0,.2,.7,6.05,3.6,f*1.0,weak?FIRE:INK);
-    if(f<.05&&q>1&&q<3){const[a,b]=at(.4,3.2,4.9),z=ease((q-1)/.3);g.globalAlpha=z;g.fillStyle=FIRE;g.font=`800 ${u*1.25|0}px Anybody,sans-serif`;g.textAlign='center';g.fillText('@',a,b);g.textAlign='left';g.strokeStyle=FIRE;g.beginPath();g.arc(a,b-u*.38,u*(1.05+.15*Math.sin(q*9)),0,7);g.stroke();g.globalAlpha=1}},
+  attendance(g,w,h,t){ // a real head turns and has depth; a photo on a phone turns and stays flat, so it is rejected
+    const M=head??=makeHead(),q=t%12,fake=q>6,p=q%6,R=h*.35,cx=w*.4,cy=h*.5,yaw=Math.sin(p*1.05-.5)*.75,scan=-1.3+cl((p-.7)/2)*2.7,done=p>2.8,tone=done?(fake?FIRE:BLUE):BLUE,C=Math.cos(yaw),Sn=Math.sin(yaw);
+    g.globalAlpha=Math.min(1,p*3,(6-p)*3);
+    const put=(x,y,z)=>{const X=x*C+z*Sn,Z=z*C-x*Sn,k=5.5/(5.5-Z);return[cx+X*k*R,cy+y*k*R,Z]},rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lit=rgb(tone),raw=[126,140,168];
+    const quad=(p,c)=>{const X=(p[0][0]+p[2][0])/2,Y=(p[0][1]+p[2][1])/2,m=v=>v>0?.4:-.4;g.fillStyle=c;g.beginPath();for(let i=0;i<4;i++)g[i?'lineTo':'moveTo'](p[i][0]+m(p[i][0]-X),p[i][1]+m(p[i][1]-Y));g.fill()}; // a touch oversized, so no gaps show
+    if(fake){const W=.98,H=1.27,e=Sn>0?-W:W;quad([put(e,-H,0),put(e,H,0),put(e,H,-.16),put(e,-H,-.16)],'#5b6a85');quad([put(-W,-H,0),put(W,-H,0),put(W,H,0),put(-W,H,0)],'#34466b');quad([put(-W+.08,-H+.12,0),put(W-.08,-H+.12,0),put(W-.08,H-.12,0),put(-W+.08,H-.12,0)],'#0c1322')}
+    const flat=v=>put(v[0]*.95,v[1]*.95,.001),P=M.pts.map(v=>fake?flat(v):put(...v)),F=[];
+    for(const f of M.faces){const a=P[f.i[0]],b=P[f.i[1]],c=P[f.i[2]],d=P[f.i[3]];
+      if(fake?f.n[2]<.05:(c[0]-a[0])*(d[1]-b[1])-(c[1]-a[1])*(d[0]-b[0])<=0)continue;F.push([a[2]+b[2]+c[2]+d[2],[a,b,c,d],f])}
+    if(!fake)F.sort((a,b)=>a[0]-b[0]);
+    for(const[,pts,f]of F){const n=f.n,nx=fake?n[0]:n[0]*C+n[2]*Sn,nz=fake?n[2]:n[2]*C-n[0]*Sn,b=.16+.84*Math.max(0,nx*-.4+n[1]*-.42+nz*.81)**1.25,c=f.y<scan?lit:raw,m=f.dark?.45:1;quad(pts,`rgb(${c.map(v=>v*b*m|0)})`)}
+    for(const e of M.eyes){const v=fake?flat(e):put(...e),r=R*.052;if(!fake&&Math.abs(yaw+e[0]*1.1)>1.1)continue;g.fillStyle='#eef4ff';g.beginPath();g.ellipse(v[0],v[1],r*1.75*C,r,0,0,7);g.fill();g.fillStyle='#0b1020';g.beginPath();g.ellipse(v[0],v[1],r*.8*C,r*.85,0,0,7);g.fill()}
+    g.lineWidth=2;const b=R*1.5,k=R*.3;g.strokeStyle=done?tone:INK;for(const[X,Y]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const x=cx+X*b*.86,y=cy+Y*b*.92;g.beginPath();g.moveTo(x,y-Y*k);g.lineTo(x,y);g.lineTo(x-X*k,y);g.stroke()}
+    if(p>.7&&!done){g.fillStyle=BLUE;g.shadowColor=BLUE;g.shadowBlur=14;g.fillRect(cx-b*.86,cy+scan*R,b*1.72,2);g.shadowBlur=0}
+    if(done){g.fillStyle=tone;const x=cx+b*.86+R*.22,f=Math.max(13,Math.min(24,w*.042));g.font=`700 ${f}px Anybody,sans-serif`;g.fillText(fake?'Photo':'Real face',x,cy-2);g.fillStyle='#aab3c2';g.font=`400 ${f*.72}px Anybody,sans-serif`;g.fillText(fake?'Flat, rejected':'Marked present',x,cy+f*.95)}
+    g.globalAlpha=1},
+  credgraph(g,w,h,t){ // one login falls and takes everything behind it
+    const q=t%7,N=[[.5,.5]],E=[];
+    for(let i=0;i<4;i++){N.push([.5+.2*Math.cos(i*1.571+.5),.5+.24*Math.sin(i*1.571+.5)]);E.push([0,i+1])}
+    for(let i=0;i<12;i++){const v=i*.5236+.02;N.push([.5+.42*Math.cos(v),.5+.42*Math.sin(v)]);E.push([1+(i/3|0),5+i])}
+    const hit=i=>q>2+(i?i<5?.6+i*.15:1.4+(i-5)*.12:0)&&q<6.3,at=i=>[N[i][0]*w+Math.sin(t+i)*3,N[i][1]*h+Math.cos(t*.8+i)*3];
+    for(const[x,y]of E){g.strokeStyle=hit(y)?FIRE:LOW;g.beginPath();g.moveTo(...at(x));g.lineTo(...at(y));g.stroke()}
+    N.forEach((_,i)=>{g.fillStyle=hit(i)?FIRE:i&&i<5?BLUE:INK;g.beginPath();g.arc(...at(i),i?i<5?7:5:12,0,7);g.fill()})},
   giti(g,w,h,t){ // pop-up stall: scan the tag, tap to pay, and the invoice flies to the customer's phone
     const q=t%9.5,u=Math.min(w/20.4,h/10.9),{at,poly,box,line}=iso(g,u,(w-19.8*u)/2,h/2+1.95*u),end=1-ease((q-8.7)/.6);
     poly('#0d121c',[-.6,-.6,0],[-.6,5.5,0],[17.6,5.5,0],[17.6,-.6,0]);
@@ -159,8 +175,9 @@ function art(k){const c=el('canvas',{className:'art'});c.dataset.k=k;c.setAttrib
 function paintArt(now){
   for(const c of live){if(!c.isConnected){live.delete(c);seen.unobserve(c);continue}
     if(c.parentNode.q>=1)continue; // hidden under the next project
+    if(c.dataset.k==='attendance'&&!still&&(c.skip=!c.skip))continue; // the head is the heaviest drawing: every other frame is enough
     const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,2);if(c.width!==(w*D|0)||c.height!==(h*D|0)){c.width=w*D;c.height=h*D}
-    const g=c.getContext('2d');g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.5;ART[c.dataset.k](g,w,h,still?({railway:7.4,giti:6.6,credgraph:1.8}[c.dataset.k]||3.4):now/1000)}
+    const g=c.getContext('2d',{willReadFrequently:c.dataset.k==='attendance'});g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.5;ART[c.dataset.k](g,w,h,still?({railway:7.4,giti:6.6,credgraph:3.4,attendance:4}[c.dataset.k]||3.4):now/1000)}
   requestAnimationFrame(paintArt)}
 requestAnimationFrame(paintArt);
 
