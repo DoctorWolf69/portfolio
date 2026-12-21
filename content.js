@@ -261,8 +261,18 @@ function where(pg){
   if(s&&s.tagName==='SECTION'){bits.push(s.querySelector('h2').textContent);const A=[...s.querySelectorAll('article')],i=A.findLastIndex(a=>a.getBoundingClientRect().top<H*.5),n=x=>String(x).padStart(2,'0');if(i>=0)bits.push(`${n(i+1)} / ${n(A.length)}`,A[i].querySelector('h3').textContent)}
   const key=bits.join('|');if(key===shown)return;shown=key;const box=$('#where');
   for(const old of box.children){old.className='out';setTimeout(()=>old.remove(),still?0:450)}
+  $('#where').title=bits.length?'Jump to a section':'';
   if(bits.length)box.append(el('span',{className:'in'},el('b',{textContent:bits[0]}),bits[1]&&el('i',{textContent:bits[1]}),bits[2]&&el('em',{textContent:bits[2]})));
 }
+function jumpMenu(){
+  const m=$('#jump');if(!m.hidden){m.hidden=true;return}
+  const go=t=>()=>{m.hidden=true;$('#page').scrollTo({top:t.getBoundingClientRect().top+$('#page').scrollTop-90,behavior:still?'auto':'smooth'})};
+  m.replaceChildren(...[...$('#doc').querySelectorAll('section')].flatMap(s=>[el('button',{textContent:s.querySelector('h2').textContent,onclick:go(s)}),
+    ...[...s.querySelectorAll('article')].map(a=>el('button',{className:'sub',textContent:a.querySelector('h3').textContent,onclick:go(a)}))]));
+  m.hidden=false;m.querySelector('button').focus();
+}
+addEventListener('pointerdown',e=>{const m=$('#jump');if(m&&!m.hidden&&!e.target.closest('#jump,#where'))m.hidden=true});
+addEventListener('keydown',e=>{const m=$('#jump');if(e.key==='Escape'&&m&&!m.hidden){m.hidden=true;$('#where').focus()}});
 // tells the CSS how far each thing has scrolled into view
 function onScroll(){
   const pg0=$('#page');if(!pg0)return;if(pg0.clientHeight)where(pg0);if(still)return;const pg=$('#page'),H=pg.clientHeight,A=[...pg.querySelectorAll('article')],set=(e,k,v)=>e.style.setProperty(k,v.toFixed(3));
@@ -282,10 +292,15 @@ function pileUp(){
   return el('div',{className:'pile'},c)}
 function wayOutArt(){const c=art('exit');c.onclick=e=>{const{u,x0,y0}=wayOut.at,x=(e.offsetX-x0-.4*u)/(.97*u),z=-(e.offsetY-y0-.64*u+.14*x*u)/(.92*u);if(x>=0&&x<wayOut.word.length*6-1&&z>-.5&&z<8)wayOut.flare[x/6|0]=1};return c}
 // the visitor's last escape, shown in the footer
+const BADGES=[['escape','Escaped','Got out of the maze'],['clean','Fireproof','Escaped without the fire catching you'],['fast','Speedrun','Escaped in under 2 minutes'],
+  ['secrets','Treasure hunter','Found all 8 secrets in one run'],['code','Arcade kid','Typed the cheat code'],['ticket','All aboard','Rode the golden train']];
+const earned=()=>{try{return JSON.parse(localStorage.mazeBadges||'[]')}catch{return[]}};
+const badgeRow=mini=>{const have=earned();return el('ul',{className:mini?'trophies mini':'trophies','aria-label':`Achievements, ${have.length} of ${BADGES.length}`},...BADGES.map(([id,n,d])=>el('li',{className:have.includes(id)?'got':'',title:d},el('b',{textContent:n}),!mini&&el('span',{textContent:have.includes(id)?d:'Locked: '+d.toLowerCase()}))))};
 function lastRun(){
   const box=$('.run');if(!box)return;let last,best=0;try{last=JSON.parse(localStorage.mazeLast||'null');best=+localStorage.mazeBest||0}catch{}
   const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
-  box.replaceChildren(el('p',{textContent:last?`Your last escape took ${clock(last.time)}, with ${last.secrets} of ${last.of} secrets found.${best?` Your best time is ${clock(best)}.`:''}`:"You haven't escaped the maze yet. The cube made it out, can you?"}),el('button',{className:'btn',textContent:last?'Beat it':'Try it',onclick:()=>$('#back').click()}))}
+  $('#best').textContent=best?`Your best ${clock(best)}`:'';$('#back').textContent=best?'Beat it':'Play the maze';
+  box.replaceChildren(badgeRow(),el('p',{textContent:last?`Your last escape took ${clock(last.time)}, with ${last.secrets} of ${last.of} secrets found.${best?` Your best time is ${clock(best)}.`:''}`:"You haven't escaped the maze yet. The cube made it out, can you?"}),el('button',{className:'btn',textContent:last?'Beat it':'Try it',onclick:()=>$('#back').click()}))}
 function buildPage(){
   const sec=(title,...c)=>el('section',{},el('h2',{textContent:title}),...c);
   $('#doc').append(

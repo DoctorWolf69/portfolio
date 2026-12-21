@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Syed Faraz Ahmad</title>
 <meta name="description" content="Faraz is a computer science student at NIT Delhi who builds full-stack apps, AI agents, trading tools and security projects. Explore them inside a burning maze, or read them on one page.">
-<meta property="og:title" content="Syed Faraz Ahmad"><meta property="og:description" content="Faraz is a computer science student at NIT Delhi who builds full-stack apps, AI agents, trading tools and security projects. Explore them inside a burning maze, or read them on one page."><meta property="og:image" content="https://farazs.com/opening.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Syed Faraz Ahmad"><meta property="og:description" content="Faraz is a computer science student at NIT Delhi who builds full-stack apps, AI agents, trading tools and security projects. Explore them inside a burning maze, or read them on one page."><meta property="og:image" content="https://farazs.com/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://farazs.com/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
 <style>
@@ -144,6 +144,21 @@ a:not(.btn):hover{background-size:100% 2px,100% 1px;color:#ffd08a}
   :is(#doc,#card) .timeline>div{border-top:0;border-left:2px solid rgb(220 176 255/.22);padding:0 0 1.6rem 1.5rem}
   .timeline>div::after{top:.3rem;left:-7px}#doc .timeline>div::before{display:none}
 }
+/* jump menu, best time and achievements */
+button#where{text-align:left;cursor:pointer}button#where:hover b{color:var(--fire)}button#where span::after{content:"";align-self:center;width:.45em;height:.45em;border:solid var(--dim);border-width:0 2px 2px 0;rotate:45deg;translate:0 -.15em}
+#jump{position:absolute;top:calc(100% - .2rem);left:max(var(--pad),calc((100% + 2*var(--pad) - 74rem)/2));z-index:3;display:grid;min-width:16rem;max-height:70dvh;overflow:auto;padding:.4rem;background:rgb(8 10 15/.97);border:1px solid #2a3140;border-top:2px solid var(--fire);box-shadow:0 20px 50px -10px #000;animation:drop .25s cubic-bezier(.2,.9,.3,1.2)}
+#jump[hidden]{display:none}
+#jump button{text-align:left;padding:.5rem .8rem;color:var(--hi);font-weight:750;font-stretch:120%;transition:background .15s,padding .2s}#jump .sub{color:var(--dim);font-weight:500;font-stretch:100%;padding-left:1.6rem}
+#jump button:is(:hover,:focus-visible){background:rgb(255 122 43/.12);color:var(--fire);padding-left:1.1rem}#jump .sub:is(:hover,:focus-visible){padding-left:1.9rem}
+@keyframes drop{from{opacity:0;translate:0 -8px}}
+#best{color:var(--fire);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+#award{position:fixed;top:1.2rem;left:50%;translate:-50% -140%;z-index:9;display:grid;gap:.1rem;padding:.7rem 1.2rem .75rem 1rem;background:rgb(8 10 15/.95);border-left:4px solid var(--fire);box-shadow:0 0 30px -6px rgb(255 122 43/.7);transition:translate .45s cubic-bezier(.2,.9,.3,1.3);pointer-events:none;max-width:90vw}
+#award.on{translate:-50% 0}#award small{color:var(--fire);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:.68rem}#award b{color:var(--hi);font-stretch:125%;font-size:1.15rem}#award span{color:var(--dim);font-size:.9rem}
+.trophies{flex-basis:100%;list-style:none;padding:0;margin:1rem 0;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.trophies li{padding:.6rem .8rem;border:1px dashed #2a3140;color:#566070;display:grid;gap:.1rem;font-size:.85rem;line-height:1.3}.trophies li b{font-size:.95rem;font-stretch:115%}
+.trophies .got{border:1px solid var(--fire);color:var(--fg);background:linear-gradient(135deg,rgb(255 122 43/.14),transparent 70%)}.trophies .got b{color:var(--fire)}
+.trophies.mini{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0}.trophies.mini li{padding:.25rem .6rem}.trophies.mini b{font-size:.8rem}
+@media(max-width:560px){#best{display:none}.trophies{grid-template-columns:1fr 1fr}}
 /* the way out */
 #doc:has(.way){padding-bottom:1.5rem}
 .way .art{width:100vw;height:clamp(10.5rem,38vw,min(64dvh,36rem));margin:1.5rem calc(50% - 50vw) 0}
@@ -185,8 +200,8 @@ a:not(.btn):hover{background-size:100% 2px,100% 1px;color:#ffd08a}
 <div id="hud"><div id="dots"></div><span id="time">0:00</span><span id="count"></span><button class="btn" id="mute">Mute</button><button class="btn" id="all">See it all<span> on one page</span></button></div>
 <section id="card" aria-live="polite" inert></section>
 <section id="end" inert></section>
-<div id="tip" role="status"></div>
-<div id="page" tabindex="-1" inert><div id="top"><div id="where" aria-hidden="true"></div><button class="btn" id="back">Play the maze</button><div id="fuse" aria-hidden="true"><i></i><b></b></div></div><main id="doc"></main></div>
+<div id="tip" role="status"></div><div id="award" role="status"></div>
+<div id="page" tabindex="-1" inert><div id="top"><button id="where" aria-label="Jump to a section" onclick="jumpMenu()"></button><div id="jump" hidden></div><span id="best"></span><button class="btn" id="back">Play the maze</button><div id="fuse" aria-hidden="true"><i></i><b></b></div></div><main id="doc"></main></div>
 <noscript>Syed Faraz Ahmad, computer science at NIT Delhi. github.com/DoctorWolf69, farazsahmad8502@gmail.com</noscript>
 <script src="content.js"></script>
 <script src="sound.js"></script>
@@ -231,7 +246,7 @@ const secrets=new Set(),loot=[...['water','freeze','shield','dash','decoy','wate
 function place(it){const c=order.filter(i=>!safe[i]&&!loot.some(o=>o!==it&&o.i>=0&&Math.hypot(px(i)-px(o.i),pz(i)-pz(o.i))<6.5)&&Math.hypot(px(i)-px(me),pz(i)-pz(me))>9);it.i=c[Math.random()*c.length|0]??-1}
 function secret(n,msg){if(secrets.has(n))return;secrets.add(n);Sound.secret();tip(`${msg} (${secrets.size} of ${SECRETS})`)}
 function take(it){
-  if(it.n==='ticket'){it.i=-1;rail={x:hero.position.x-(W<=760?16:26),z:Math.max(-R/2+3,Math.min(R/2-3,hero.position.z-2.5))};Sound.train();secret('ticket','Golden ticket found: all aboard. The train puts out the fire on its way.');return}
+  if(it.n==='ticket'){it.i=-1;rail={x:hero.position.x-(W<=760?16:26),z:Math.max(-R/2+3,Math.min(R/2-3,hero.position.z-2.5))};Sound.train();award('ticket');secret('ticket','Golden ticket found: all aboard. The train puts out the fire on its way.');return}
   if(!it.p){it.i=-1;secret(it.n,HINTS[it.n]);return}
   Sound.power();tip(POWER[it.p].say);
   if(it.p==='water')wave={i:me,r:0,max:15,power:true,done:new Uint8Array(N)};else if(it.p==='freeze')frozen=SECS;else if(it.p==='dash')dash=true;else if(it.p==='decoy')lure();else shield=SECS;
@@ -250,7 +265,7 @@ function lure(){const d=new Int16Array(N).fill(-1),f=new Int32Array(N),q=[me];d[
   const p=[];for(let i=far;i!==me;i=f[i])p.unshift(i);decoy={i:me,prev:me,path:p,t:Math.round(10000/TICK)}}
 // up up down down left right left right B A: the fire turns blue. On a phone, the eight swipes are enough
 const CODE=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let typed=[];
-function cheat(k,touch){typed=[...typed,k].slice(-10);if(typed.join()===CODE.join()||touch&&typed.slice(-8).join()===CODE.slice(0,8).join()){typed=[];blue=!blue;document.body.classList.toggle('blue',blue);cool=blue;walls.forEach(i=>flare[i]=.8);Sound.secret();if(!secrets.has('code'))secret('code','Secret found: the cheat code works. The fire burns blue now.');else tip(blue?'Blue fire.':'Back to orange.')}}
+function cheat(k,touch){typed=[...typed,k].slice(-10);if(typed.join()===CODE.join()||touch&&typed.slice(-8).join()===CODE.slice(0,8).join()){typed=[];blue=!blue;document.body.classList.toggle('blue',blue);cool=blue;walls.forEach(i=>flare[i]=.8);Sound.secret();award('code');if(!secrets.has('code'))secret('code','Secret found: the cheat code works. The fire burns blue now.');else tip(blue?'Blue fire.':'Back to orange.')}}
 let rung=0;
 function ring(i){ // tap a letter and it lights up; spell the name for a secret
   cool=false;const k=(i%C-ox)/LET/6|0;walls.forEach(c=>{if(wall[c]===LET&&((c%C-ox)/LET/6|0)===k)flare[c]=1});Sound.start();Sound.note(k);
@@ -420,6 +435,9 @@ function frame(now){
 }
 
 // ---- controls ----
+let awardT,awardQ=[];function award(id){const have=earned();if(have.includes(id))return;try{localStorage.mazeBadges=JSON.stringify([...have,id])}catch{}awardQ.push(BADGES.find(b=>b[0]===id));if(awardQ.length===1)showAward()}
+function showAward(){const b=awardQ[0];if(!b)return;const e=$('#award');e.replaceChildren(el('small',{textContent:'Achievement unlocked'}),el('b',{textContent:b[1]}),el('span',{textContent:b[2]}));e.className='on';
+  clearTimeout(awardT);awardT=setTimeout(()=>{e.className='';setTimeout(()=>{awardQ.shift();showAward()},450)},3200)}
 let tipT;function tip(t,bad){const e=$('#tip');e.textContent=t;e.className='on'+(bad?' bad':'');clearTimeout(tipT);tipT=setTimeout(()=>e.className='',Math.max(4200,t.length*65))}
 function showCount(){$('#count').replaceChildren(`${found.size} of ${KEYS.length}`,el('span',{textContent:' found'}))}
 const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
@@ -430,12 +448,14 @@ function nearest(){let b='',bd=1e9;const[mx,my]=xy(me);KEYS.forEach((k,j)=>{cons
 function closeCard(){if(!card)return;card='';document.body.classList.remove('carded');$('#card').inert=true;
   if(allDone)finish();else if(warn){tip(warn,true);warn='';ignite();ignite()}}
 function finish(){
+  award('escape');if(!score.caught)award('clean');if(time<120)award('fast');if(secrets.size>=SECRETS)award('secrets');
   let best=0;try{best=+localStorage.mazeBest||0;if(!best||time<best)localStorage.mazeBest=time;localStorage.mazeLast=JSON.stringify({time,secrets:secrets.size,of:SECRETS})}catch{}
   Sound.end();ended=true;allDone=playing=lit=false;target=-1;path=[];held=null;warn='';wave={i:me,r:0,done:new Uint8Array(N)};
   const c=score.caught,b=(t,f)=>el('button',{className:'btn',textContent:t,onclick:f});
   $('#end').replaceChildren(
     el('h2',{textContent:'You found everything.',tabIndex:-1}),
     el('p',{className:'lead',textContent:`Your time was ${clock(time)}. ${c?`The fire caught you ${c===1?'once':c+' times'}.`:'The fire never caught you.'} ${best&&best<=time?`Your best is ${clock(best)}.`:best?"That's a new best.":''} You found ${secrets.size} of ${SECRETS} secrets.`}),
+    badgeRow(true),
     el('p',{textContent:"That's all my projects and my story so far. If you have a role or a project in mind, I'd love to hear about it."}),links(),
     el('div',{className:'go'},anchor('Email me','mailto:'+MAIL,'btn'),b('Run it again',()=>{play();tip(how)}),b('See it all on one page',()=>showPage(true))));
   $('#end').inert=false;document.body.classList.add('ended');setTimeout(()=>ended&&$('#end h2').focus({preventScroll:true}),1800);
@@ -464,9 +484,10 @@ $('#back').onclick=()=>{if(playing)showPage(false);else $('#play').click()};
 const ray=new THREE.Raycaster(),ground=new THREE.Plane(V(0,1,0),0);
 const tops=new THREE.Plane(V(0,1,0),-1.7);
 let swipe;cv.onpointerup=e=>{if(!swipe)return;const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;if(Math.hypot(dx,dy)>40)cheat(Math.abs(dx)>Math.abs(dy)?dx>0?'ArrowRight':'ArrowLeft':dy>0?'ArrowDown':'ArrowUp',true)};
-cv.onpointerdown=e=>{swipe=[e.clientX,e.clientY];ray.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),cam);
+const enter=()=>{if(ended)return;endOpening();$('#play').click()}; // on the start screen, any click on the maze enters it
+$('#intro').onclick=e=>{if(e.target===e.currentTarget)enter()};
+cv.onpointerdown=e=>{swipe=[e.clientX,e.clientY];if(!playing){enter();return}ray.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),cam);
   if(!card&&ray.ray.intersectPlane(tops,P)){const x=Math.round(P.x+(C-1)/2),y=Math.round(P.z+(R-1)/2);if(x>=0&&x<C&&y>=0&&y<R&&wall[y*C+x]===LET){ring(y*C+x);return}}
-  if(!playing){if(!opening&&!ended)$('#play').click();return} // on the start screen, clicking the maze enters it
   closeCard();document.activeElement?.blur();if(!ray.ray.intersectPlane(ground,P))return;
   let b=-1,bd=1e9;for(const i of order){const d=(px(i)-P.x)**2+(pz(i)-P.z)**2;if(d<bd){bd=d;b=i}}held=null;target=b};
 const DIR={ArrowUp:-C,w:-C,ArrowDown:C,s:C,ArrowLeft:-1,a:-1,ArrowRight:1,d:1},keyOf=e=>e.key.length===1?e.key.toLowerCase():e.key;let down='';
