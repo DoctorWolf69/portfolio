@@ -33,6 +33,7 @@ const $=s=>document.querySelector(s),WORK=Object.keys(PROJECTS),KEYS=[...WORK,..
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c.filter(Boolean));return e};
 const anchor=(t,href,className='')=>el('a',{href,textContent:t,className});
 const links=()=>el('div',{className:'links'},anchor(MAIL,'mailto:'+MAIL),anchor('GitHub',GH.slice(0,-1)),anchor('LinkedIn','https://www.linkedin.com/in/farazsahmad/'),anchor('Résumé (PDF)',encodeURI(RESUME)));
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(a)track(a.href.startsWith('mailto')?'click-email':a.href.includes('.pdf')?'click-resume':'click-'+new URL(a.href,location).hostname)});
 const items=k=>{const line=k==='experience'||k==='education';return el('div',{className:line?'items timeline':'items'},...(line?[...STORY[k].items].reverse():STORY[k].items).map(i=>el('div',{},el('h3',{textContent:i.h}),i.d&&el('p',{className:'when',textContent:i.d}),el('p',{textContent:i.p}))))};
 const facts=k=>el('ul',{},...PROJECTS[k].b.map(x=>el('li',{textContent:x})));
 const demo=k=>PROJECTS[k].d?anchor('Try the demo',PROJECTS[k].d,'btn'):null;
@@ -293,16 +294,66 @@ function pileUp(){
 function wayOutArt(){const c=art('exit');c.onclick=e=>{const{u,x0,y0}=wayOut.at,x=(e.offsetX-x0-.4*u)/(.97*u),z=-(e.offsetY-y0-.64*u+.14*x*u)/(.92*u);if(x>=0&&x<wayOut.word.length*6-1&&z>-.5&&z<8)wayOut.flare[x/6|0]=1};return c}
 // the visitor's last escape, shown in the footer
 const BADGES=[['escape','Escaped','Got out of the maze'],['clean','Fireproof','Escaped without the fire catching you'],['fast','Speedrun','Escaped in under 2 minutes'],
-  ['secrets','Treasure hunter','Found all 8 secrets in one run'],['code','Arcade kid','Typed the cheat code'],['ticket','All aboard','Rode the golden train']];
+  ['secrets','Treasure hunter','Found all 8 secrets in one run'],['code','Arcade kid','Typed the cheat code'],['ticket','All aboard','Rode the golden train'],
+  ['lost','Lost','Found the page that burned down'],['hacker','Root access','Found the hidden terminal']];
 const earned=()=>{try{return JSON.parse(localStorage.mazeBadges||'[]')}catch{return[]}};
 // 8x8 pixel icons, drawn as blocks like the maze
 const ICON={escape:'XXXXX...|X...X...|X...X.X.|X.XXXXXX|X...X.X.|X...X...|X...X...|XXXXX...',clean:'XXXXXXXX|X......X|X..XX..X|X.XXXX.X|X..XX..X|.X....X.|..X..X..|...XX...',
   fast:'....XXX.|...XXX..|..XXX...|.XXXXXX.|...XXX..|..XXX...|.XXX....|.X......',secrets:'.XXX....|X...X...|X...X...|.XXXXXXX|......X.|.....XX.|......X.|........',
-  code:'........|.XXXXXX.|XX.XXXXX|X...X.XX|XX.XXX.X|XXXXXXXX|XX....XX|........',ticket:'.XXXXXX.|XX....XX|XX....XX|XXXXXXXX|X.XXXX.X|XXXXXXXX|.X....X.|X......X'};
+  code:'........|.XXXXXX.|XX.XXXXX|X...X.XX|XX.XXX.X|XXXXXXXX|XX....XX|........',lost:'..XXXX..|.X...XX.|X...XX.X|X..XX..X|X..XX..X|X.XX...X|.XX...X.|..XXXX..',hacker:'XXXXXXXX|X......X|X.X....X|X..X...X|X.X....X|X...XX.X|X......X|XXXXXXXX',ticket:'.XXXXXX.|XX....XX|XX....XX|XXXXXXXX|X.XXXX.X|XXXXXXXX|.X....X.|X......X'};
 const badgeIcon=id=>{const s=el('span',{className:'ico'});s.innerHTML=`<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${ICON[id].split('|').flatMap((r,y)=>[...r].map((v,x)=>v==='X'?`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`:'')).join('')}</svg>`;return s};
 const badgeRow=(mini,fresh=[])=>{const have=earned();return el('ul',{className:mini?'trophies mini':'trophies','aria-label':`Achievements, ${have.length} of ${BADGES.length}`},...BADGES.map(([id,n,d],i)=>{
   const li=el('li',{className:(have.includes(id)?'got':'')+(fresh.includes(id)?' new':'')},badgeIcon(id),el('b',{textContent:n}),!mini&&el('span',{textContent:have.includes(id)?d:'Locked: '+d.toLowerCase()}));
   li.dataset.tip=have.includes(id)?d:'Locked: '+d.toLowerCase();li.style.setProperty('--i',fresh.indexOf(id));return li}))};
+// the unlock popup; awarded from the maze, the terminal and the 404 page
+let awardT,awardQ=[];function award(id,quiet){const have=earned();if(have.includes(id))return false;try{localStorage.mazeBadges=JSON.stringify([...have,id])}catch{}track('badge-'+id);if(!quiet){awardQ.push([...BADGES.find(b=>b[0]===id),have.length+1]);if(awardQ.length===1)showAward()}return true}
+function showAward(){const b=awardQ[0];if(!b)return;let e=$('#award');if(!e){e=el('div',{id:'award',role:'status'});document.body.append(e)}const n=BADGES.length;window.Sound?.secret();
+  e.replaceChildren(el('div',{className:'medal'},badgeIcon(b[0]),...Array.from({length:10},(_,i)=>{const s=el('i');s.style.cssText=`--a:${i*36+rnd(i)*20}deg;--d:${3+rnd(i+5)*2.5}rem`;return s})),
+    el('div',{className:'txt'},el('small',{textContent:`Achievement unlocked · ${b[3]} of ${n}`}),el('b',{textContent:b[1]}),el('span',{textContent:b[2]}),el('div',{className:'bar'},el('i',{style:`--from:${(b[3]-1)/n};--to:${b[3]/n}`}))));
+  e.className='';void e.offsetWidth;e.className='on';clearTimeout(awardT);awardT=setTimeout(()=>{e.className='off';setTimeout(()=>{awardQ.shift();showAward()},500)},3600)}
+
+// visitor stats with GoatCounter (no cookies). Paste the site code from goatcounter.com here to switch them on.
+const STATS_CODE='';
+function track(name){if(STATS_CODE)window.goatcounter?.count?.({path:name,title:name,event:true})}
+if(STATS_CODE){const s=document.createElement('script');s.async=true;s.dataset.goatcounter=`https://${STATS_CODE}.goatcounter.com/count`;s.src='https://gc.zgo.at/count.js';document.head.append(s);
+  const from=new URLSearchParams(location.search).get('from');if(from)s.onload=()=>setTimeout(()=>track('from-'+from.slice(0,40)),500)}
+
+// open to work: shown under the name on the start screen and the page
+const STATUS='Open to summer 2027 internships · May to July';
+const statusTag=()=>el('p',{className:'status'},el('i'),STATUS);
+
+// the hidden terminal: press ~ (or tap the name on the page five times)
+const TERM={
+  help:()=>'Commands: whoami, ls, projects, open <name or number>, skills, resume, contact, status, sudo hire faraz, rm -rf fire, clear, exit',
+  whoami:()=>"Syed Faraz Ahmad. Computer science student at NIT Delhi, class of 2028. I build full-stack apps, AI agents, trading tools and security projects.",
+  ls:()=>'projects/  experience/  education/  skills.txt  resume.pdf  fire.sh',
+  projects:()=>WORK.map((k,i)=>`${String(i+1).padStart(2)}  ${PROJECTS[k].t.padEnd(22)} ${PROJECTS[k].s}`).join('\n')+'\n\nType open 3, or open malguard.',
+  skills:()=>Object.keys(SKILL).join(', '),
+  status:()=>STATUS,
+  resume:()=>{open(encodeURI(RESUME),'_blank');return'Opening my résumé in a new tab.'},
+  contact:()=>el('span',{},'Email: ',anchor(MAIL,'mailto:'+MAIL),'\nGitHub: ',anchor('DoctorWolf69',GH.slice(0,-1)),'\nLinkedIn: ',anchor('farazsahmad','https://www.linkedin.com/in/farazsahmad/')),
+  open:a=>{const q=a.join(' ').toLowerCase(),k=WORK[+q-1]||WORK.find(k=>k===q||PROJECTS[k].t.toLowerCase().includes(q));if(!q||!k)return['err','No project like that. Type projects to see the list.'];
+    term(false);setTimeout(()=>{if(document.body.classList.contains('page')||!window.Fire){const a=[...document.querySelectorAll('#doc article')].find(a=>a.querySelector('h3').textContent===PROJECTS[k].t);a?.scrollIntoView({behavior:still?'auto':'smooth',block:'center'})}else{$('#play')?.click();Fire.jump(k)}},300);return'Opening '+PROJECTS[k].t+'...'},
+  'cat':a=>a[0]==='resume.pdf'?TERM.resume():a[0]==='skills.txt'?TERM.skills():a[0]==='fire.sh'?'#!/bin/sh\nwhile true; do spread; done   # good luck':['err',`cat: ${a[0]||''}: no such file`],
+  sudo:a=>{if(a.join(' ')!=='hire faraz')return['err','Permission denied. Only one sudo command works here.'];const p=el('span',{textContent:'[..........] checking references'}),o=$('#term .out');let n=0;
+    const t=setInterval(()=>{n++;p.textContent=`[${'#'.repeat(n)}${'.'.repeat(10-n)}] ${['checking references','compiling projects','reviewing the maze','approving'][Math.min(3,n/3|0)]}`;o.scrollTop=o.scrollHeight;
+      if(n===10){clearInterval(t);out(el('span',{className:'ok'},'Access granted. Next step: ',anchor('email Faraz','mailto:'+MAIL+'?subject=Internship'),'.'))}},180);return p},
+  rm:a=>{if(a.join(' ')!=='-rf fire')return['err','rm: refusing to delete that. Try rm -rf fire.'];if(!window.Fire||document.body.classList.contains('page'))return'No fire here. Try it inside the maze.';Fire.stop();return['ok','Fire put out. It will be back.']},
+  clear:()=>{$('#term .out').replaceChildren();return''},
+  exit:()=>{term(false);return''},
+};
+let past=[],back=0;
+function out(x,cls){const o=$('#term .out');o.append(el('p',{className:cls||''},x));o.scrollTop=o.scrollHeight}
+function term(on){let t=$('#term');
+  if(!t){t=el('div',{id:'term',role:'dialog','aria-label':'Terminal'},el('div',{className:'bar'},el('span',{textContent:'faraz@nitdelhi: ~'}),el('span',{textContent:'esc to close'})),el('div',{className:'out'}),
+    el('form',{onsubmit:e=>{e.preventDefault();const i=t.querySelector('input'),line=i.value.trim();i.value='';if(!line)return;past.push(line);back=past.length;
+      out(el('span',{},el('span',{className:'pr',textContent:'$ '}),el('span',{className:'cmd',textContent:line})));const[c,...a]=line.split(/\s+/),f=TERM[c.toLowerCase()];track('term-'+c.toLowerCase().slice(0,20));
+      const r=f?f(a):['err',`command not found: ${c}. Type help.`];if(r)Array.isArray(r)?out(r[1],r[0]):out(r)}},el('label',{textContent:'$',htmlFor:'termIn'}),el('input',{id:'termIn',autocomplete:'off',spellcheck:false,'aria-label':'Command'})));
+    t.querySelector('input').onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();back=Math.max(0,Math.min(past.length,back+(e.key==='ArrowUp'?-1:1)));e.target.value=past[back]||''}e.stopPropagation()};
+    document.body.append(t);out('Hidden terminal found. Type help to see what it can do.','ok')}
+  on??=!t.classList.contains('on');t.classList.toggle('on',on);if(on){setTimeout(()=>t.querySelector('input').focus(),50);award('hacker')}else t.querySelector('input').blur()}
+addEventListener('keydown',e=>{if((e.key==='`'||e.key==='~')&&!e.target.closest?.('input,textarea')){e.preventDefault();e.stopImmediatePropagation();term()}else if(e.key==='Escape'&&$('#term')?.classList.contains('on')){e.stopImmediatePropagation();term(false)}},true);
+
 function lastRun(){
   const box=$('.run');if(!box)return;let last,best=0;try{last=JSON.parse(localStorage.mazeLast||'null');best=+localStorage.mazeBest||0}catch{}
   const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
@@ -311,7 +362,7 @@ function lastRun(){
 function buildPage(){
   const sec=(title,...c)=>el('section',{},el('h2',{textContent:title}),...c);
   $('#doc').append(
-    el('div',{className:'hello'},el('div',{},ignited('Syed Faraz Ahmad'),el('p',{textContent:STORY.about.items[0].p.replace("I'm studying","I'm a computer science student")}),links()),pileUp()),
+    el('div',{className:'hello'},el('div',{},(()=>{const h=ignited('Syed Faraz Ahmad');let n=0,t;h.addEventListener('click',()=>{clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n===5){n=0;term(true)}});return h})(),statusTag(),el('p',{textContent:STORY.about.items[0].p.replace("I'm studying","I'm a computer science student")}),links()),pileUp()),
     sec('Projects',el('p',{className:'lead',textContent:"Nine things I've built, for clients, courses and myself. Scroll to go through them one by one."}),...WORK.map(k=>el('article',{},art(k),el('div',{},el('h3',{textContent:PROJECTS[k].t}),el('p',{className:'lead',textContent:PROJECTS[k].s}),facts(k),el('p',{className:'when',textContent:'Built with '+PROJECTS[k].k}),el('div',{className:'go'},demo(k),code(k)))))),
     ...['experience','education'].map(k=>sec(STORY[k].t,items(k))),
     sec('Skills',el('p',{className:'lead',textContent:STORY.skills.s}),badges()),
