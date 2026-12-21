@@ -9,6 +9,7 @@ const PROJECTS={
   credgraph:{t:'CredGraph',s:'Shows what you would lose if one of your accounts got hacked.',b:['It maps which logins can reset which accounts, then points out the weak spots, such as one email that unlocks dozens of others.','It also finds recovery loops, where two accounts can only rescue each other, so losing both locks you out.','Everything stays in your browser and works offline. It never asks for a password.'],k:'JavaScript, Vite, PWA'},
   giti:{t:'Giti Jewels',s:"A sales app I built for a jewellery brand's pop-up stalls.",b:['Staff used to write sales on paper. Now they scan a QR code to add an item, split the payment and look up the customer.','It holds a catalogue of 1,001 products, sends invoices on WhatsApp and warns the team when stock runs low.','I also built the system they use for staff attendance and leave.'],k:'Next.js, Supabase, n8n, WhatsApp Cloud API'},
   malguard:{t:'MalGuard',s:'A malware scanner that runs from the command line.',b:['It compares each file with known malware and looks for suspicious patterns inside it, scanning several files at once.','If it does not recognise a file, it asks VirusTotal, a public malware database. Infected files are moved to quarantine.'],k:'Python, VirusTotal API',u:GH+'malguard'},
+  land:{t:'Land registry',s:'Land records on a blockchain, so nobody can quietly change who owns a plot.',b:['A seller lists a plot, a buyer asks for it and a land inspector approves or rejects the sale.','Those rules run on Hyperledger Fabric, a blockchain shared by a few known organisations. A plot can only be requested while it is free, and every change is saved for good.','Made with a friend, on their laptop, so the commits are under their name. I set up the blockchain network in Docker, built the React site and its Node.js server, and wrote the scripts that start the network.'],k:'React, Node.js, Hyperledger Fabric, Docker',u:GH+'land_registry'},
   railway:{t:'Railway booking',s:'A train booking site, from choosing a seat to paying for it.',b:['Pick a coach and seats, add passengers and pay by card. Payments run in test mode, so no real money moves.','While you pay, your seat is locked, which stops two people booking the same one. Staff get their own admin side.'],k:'Python, Flask, MySQL, Stripe',u:GH+'railway-mgmt'},
   firemaze:{t:'Fire in the Maze',s:'The course project that inspired this site.',b:['A runner has to escape a maze while fire spreads through it.','Both use breadth-first search, which explores a maze one step at a time in every direction. The fire uses it to spread, and the runner uses it to find a way out.'],k:'Python, Streamlit, NumPy',u:GH+'fire_maze'}
 };
@@ -200,6 +201,23 @@ const ART={
     for(let x=30;x>=-1;x--){const k=heat(x,1.5)*(.35+.65*Math.exp(-(front-x)/7));if(k>.05)for(const y of[1.3,2.7]){const m=noise(x*1.7,y*3);if(m>.35)flame(x+rnd(x+y)*.4,y,0,.3+.55*m*k,k*(.4+.6*m))}}
     const hop=p<.985?Math.abs(Math.sin(run*1.6))*.5:Math.max(0,Math.sin(t*3))*.35;{const[a,b]=at(run,2.4,.6+hop),G=g.createRadialGradient(a,b,0,a,b,u*3.4);G.addColorStop(0,'rgba(210,235,255,.5)');G.addColorStop(1,'rgba(210,235,255,0)');g.fillStyle=G;g.fillRect(a-u*3.4,b-u*3.4,u*6.8,u*6.8)}box(run-.6,1.8,hop,1.2,1.2,1.2,'#ffffff');
     for(let j=0;j<34;j++){const life=(t*(.25+rnd(j)*.3)+rnd(j+9))%1,x=rnd(j+20)*30,k=Math.max(heat(x),S.flare[Math.min(4,x/6|0)]);if(!k)continue;const[a,b]=at(x+Math.sin(t+j)*.6,1,2+life*8),z=Math.max(1.5,u*.16)*(1-life*.6);g.globalAlpha=(1-life)*k;g.fillStyle='#ffb26b';g.fillRect(a,b,z,z)}g.globalAlpha=1},
+  land(g,w,h,t){ // a plot is listed, requested and approved; each step is chained as a block that cannot be changed
+    const q=t%10.5,u=Math.min(w/21,h/10.4),{at,poly,box,line}=iso(g,u,(w-20.4*u)/2,h/2+.75*u),fade=Math.min(1,q*3,(10.5-q)*2.5);g.globalAlpha=fade;
+    const STEP=[[1,'Listed',BLUE],[3.3,'Requested','#ffc861'],[5.6,'Approved','#7dffb0']],now=STEP.filter(s=>q>s[0]).at(-1);
+    // the map: nine plots, the middle one for sale
+    for(let a=2;a>=0;a--)for(let b=0;b<3;b++){const x=a*3.3,y=b*2.25,me=a===1&&b===1,lift=me?ease((q-.4)/.5)*.35:0;
+      box(x,y,0,3,2,.25+lift,me&&now?blend([40,56,48],hex(now[2]),.55):['#1d3a2c','#21402f','#1a3328'][(a+b)%3]);
+      if(!me&&(a+b)%2){box(x+.9,y+.5,.25,1.1,.9,.8,'#3b4f79');poly('#4a5f8c',[x+.9,y+.5,1.05],[x+.9,y+1.4,1.05],[x+1.45,y+1.4,1.45],[x+1.45,y+.5,1.45])}
+      if(me){box(x+.9,y+.45,.25+lift,1.2,1,1,'#5b7099');const z=1.25+lift;poly('#7f90b0',[x+.9,y+.45,z],[x+.9,y+1.45,z],[x+1.5,y+1.45,z+.5],[x+1.5,y+.45,z+.5]);
+        if(now){const[px,py]=at(x+1.5,y+1,2.9+lift+Math.sin(t*3)*.12),f=Math.max(12,u*.95);g.font=`750 ${f}px Anybody,sans-serif`;const m=g.measureText(now[1]).width;g.fillStyle='rgba(5,6,9,.85)';g.fillRect(px-m/2-8,py-f,m+16,f*1.45);g.fillStyle=now[2];g.textAlign='center';g.fillText(now[1],px,py);g.textAlign='left'}}}
+    // the chain
+    const X=11.6,cx=k=>X+k*2.45,bad=q>7.4&&q<9.3,hit=bad&&q>7.9;
+    for(let k=0;k<3;k++){const[s,,c]=STEP[k],v=ease((q-s-.15)/.45);if(v<=0)continue;if(k)line(LOW,[cx(k-1)+1.6,1.3,1.2],[cx(k)+.1,1.3,1.2]);
+      const sh=hit&&k===1?Math.sin(t*60)*.12:0;box(cx(k)+sh,.6,(1-v)*6,1.7,1.4,1.5,hit&&k===1?'#ff5a4a':blend([40,52,80],hex(c),.7));
+      if(v>.9)padlock(g,...at(cx(k)+.85+sh,2,.95),Math.max(4,u*.28))}
+    if(bad){const v=ease((q-7.4)/.5),[a,b]=at(cx(1)+.85,2,2.6),[sx,sy]=at(cx(1)+.85,3.2,6);g.strokeStyle='#ff5a4a';g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+(a-sx)*v,sy+(b-sy)*v);g.stroke();g.setLineDash([]);g.lineWidth=1.5;
+      if(hit){const f=Math.max(12,u*.85);g.font=`750 ${f}px Anybody,sans-serif`;g.fillStyle='#ff8574';g.textAlign='center';g.fillText('Edit refused',sx,Math.max(f+2,sy-6));g.textAlign='left'}}
+    g.globalAlpha=1},
   firemaze(g,w,h,t){ // breadth-first search twice: once for the fire, once for the way out
     const C=31,R=17,n=C*R;
     if(!tiny){const W=new Uint8Array(n),nb=i=>[i%C?i-1:-1,i%C<C-1?i+1:-1,i-C,i+C].filter(k=>k>=0&&k<n);
@@ -220,7 +238,7 @@ function paintArt(now){
     if(c.parentNode.q>=1)continue; // hidden under the next project
     if(c.dataset.k==='attendance'&&!still&&(c.skip=!c.skip))continue; // the head is the heaviest drawing: every other frame is enough
     const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,2);if(c.width!==(w*D|0)||c.height!==(h*D|0)){c.width=w*D;c.height=h*D}
-    const g=c.getContext('2d',{willReadFrequently:c.dataset.k==='attendance'});g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.5;ART[c.dataset.k](g,w,h,still?({railway:7.4,giti:6.6,credgraph:3.4,attendance:4}[c.dataset.k]||3.4):now/1000)}
+    const g=c.getContext('2d',{willReadFrequently:c.dataset.k==='attendance'});g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.5;ART[c.dataset.k](g,w,h,still?({railway:7.4,giti:6.6,credgraph:3.4,attendance:4,land:8.2}[c.dataset.k]||3.4):now/1000)}
   requestAnimationFrame(paintArt)}
 requestAnimationFrame(paintArt);
 
@@ -254,7 +272,7 @@ function buildPage(){
   const sec=(title,...c)=>el('section',{},el('h2',{textContent:title}),...c);
   $('#doc').append(
     el('div',{className:'hello'},el('div',{},ignited('Syed Faraz Ahmad'),el('p',{textContent:STORY.about.items[0].p.replace("I'm studying","I'm a computer science student")}),links()),pileUp()),
-    sec('Projects',el('p',{className:'lead',textContent:"Eight things I've built, for clients, courses and myself. Scroll to go through them one by one."}),...WORK.map(k=>el('article',{},art(k),el('div',{},el('h3',{textContent:PROJECTS[k].t}),el('p',{className:'lead',textContent:PROJECTS[k].s}),facts(k),el('p',{className:'when',textContent:'Built with '+PROJECTS[k].k}),el('div',{className:'go'},demo(k),code(k)))))),
+    sec('Projects',el('p',{className:'lead',textContent:"Nine things I've built, for clients, courses and myself. Scroll to go through them one by one."}),...WORK.map(k=>el('article',{},art(k),el('div',{},el('h3',{textContent:PROJECTS[k].t}),el('p',{className:'lead',textContent:PROJECTS[k].s}),facts(k),el('p',{className:'when',textContent:'Built with '+PROJECTS[k].k}),el('div',{className:'go'},demo(k),code(k)))))),
     ...['experience','education'].map(k=>sec(STORY[k].t,items(k))),
     sec('Skills',el('p',{className:'lead',textContent:STORY.skills.s}),badges()),
     sec('More about me',el('p',{className:'lead',textContent:STORY.about.s}),...STORY.about.items.slice(1).map(i=>el('p',{textContent:i.p}))),

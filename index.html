@@ -113,6 +113,17 @@ a:not(.btn):hover{background-size:100% 2px,100% 1px;color:#ffd08a}
 .btn{transition:translate .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,background .2s,border-color .2s,color .2s}
 .btn:hover{translate:0 -3px;box-shadow:0 10px 24px -8px rgb(255 122 43/.75)}.btn:active{translate:0;transition-duration:.05s}
 @media(min-width:1100px){.skills{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.5rem 1.6rem}.skills .tile{font-size:.92rem;padding:.3rem .6rem;min-height:2.4rem;gap:.45rem}.skills .tile i{width:1.1rem;height:1.1rem}.skills .tiles{gap:.4rem}}
+/* the top bar's section label */
+#top{align-items:center;gap:1rem}
+#where{position:relative;flex:1;height:1.7rem;overflow:hidden;margin-left:max(0px,calc((100% + 2*var(--pad) - 74rem)/2))} /* lines up with the page text */
+#where span{position:absolute;inset:0;display:flex;align-items:baseline;gap:.9rem;white-space:nowrap;line-height:1.7rem}
+#where b{color:var(--hi);font-weight:800;font-stretch:125%;font-size:1.1rem}
+#where i{font-style:normal;color:var(--fire);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#where em{font-style:normal;color:var(--dim);overflow:hidden;text-overflow:ellipsis;min-width:0}
+#where .in{animation:slot-in .5s cubic-bezier(.2,.9,.3,1.2) both}#where .out{animation:slot-out .4s ease-in both}
+#where .in i{animation:slot-in .5s .06s cubic-bezier(.2,.9,.3,1.2) both}#where .in em{animation:slot-in .5s .12s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes slot-in{from{translate:0 110%;opacity:0;filter:blur(4px)}}@keyframes slot-out{to{translate:0 -110%;opacity:0;filter:blur(4px)}}
+@media(max-width:560px){#where em{display:none}#where b{font-size:1rem}}
 /* the way out */
 #doc:has(.way){padding-bottom:1.5rem}
 .way .art{width:100vw;height:clamp(10.5rem,38vw,min(64dvh,36rem));margin:1.5rem calc(50% - 50vw) 0}
@@ -155,7 +166,7 @@ a:not(.btn):hover{background-size:100% 2px,100% 1px;color:#ffd08a}
 <section id="card" aria-live="polite" inert></section>
 <section id="end" inert></section>
 <div id="tip" role="status"></div>
-<div id="page" tabindex="-1" inert><div id="top"><button class="btn" id="back">Play the maze</button><div id="fuse" aria-hidden="true"><i></i><b></b></div></div><main id="doc"></main></div>
+<div id="page" tabindex="-1" inert><div id="top"><div id="where" aria-hidden="true"></div><button class="btn" id="back">Play the maze</button><div id="fuse" aria-hidden="true"><i></i><b></b></div></div><main id="doc"></main></div>
 <noscript>Syed Faraz Ahmad, computer science at NIT Delhi. github.com/DoctorWolf69, farazsahmad8502@gmail.com</noscript>
 <script src="content.js"></script>
 <script src="sound.js"></script>
