@@ -37,6 +37,13 @@ const facts=k=>el('ul',{},...PROJECTS[k].b.map(x=>el('li',{textContent:x})));
 const demo=k=>PROJECTS[k].d?anchor('Try the demo',PROJECTS[k].d,'btn'):null;
 const code=k=>PROJECTS[k].u?anchor(PROJECTS[k].l||'View the code',PROJECTS[k].u,'btn'):null;
 
+// ---- skills: logo tiles that show which projects use them ----
+// name: [logo on simple-icons, brand colour]
+const SKILL={Python:['python','#3776ab'],JavaScript:['javascript','#f7df1e'],SQL:['','#e38c00'],C:['c','#a8b9cc'],'C++':['cplusplus','#2b7fd4'],React:['react','#61dafb'],'Next.js':['nextdotjs','#e9edf4'],FastAPI:['fastapi','#05a58f'],Flask:['flask','#e9edf4'],'Node.js':['nodedotjs','#5fa04e'],'Tailwind CSS':['tailwindcss','#06b6d4'],
+  TensorFlow:['tensorflow','#ff6f00'],'scikit-learn':['scikitlearn','#f7931e'],OpenCV:['opencv','#7a5cff'],MediaPipe:['mediapipe','#00b2c9'],PostgreSQL:['postgresql','#4f7ff0'],MySQL:['mysql','#4f8fc0'],SQLite:['sqlite','#3b9be0'],MongoDB:['mongodb','#47a248'],Supabase:['supabase','#3fcf8e'],Docker:['docker','#2496ed'],Git:['git','#f05032'],Linux:['linux','#fcc624'],n8n:['n8n','#ea4b71'],'Hyperledger Fabric':['','#8fa3c7']};
+const badges=()=>el('div',{className:'items skills'},...STORY.skills.items.map(g=>el('div',{},el('h3',{textContent:g.h}),el('div',{className:'tiles'},...g.p.split(', ').map(n=>{
+  const[logo,c]=SKILL[n]||['','#8fa3c7'],icon=logo&&el('i'),b=el('span',{className:'tile'},icon,n);b.style.setProperty('--c',c);if(icon)icon.style.setProperty('--m',`url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/${logo}.svg)`);return b})))));
+
 // ---- one small drawing per project: draw(g, width, height, seconds) ----
 const BLUE='#8fd8ff',FIRE='#ff7a2b',INK='#e9edf4',LOW='#3a4458',rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5;return x-Math.floor(x)};
 let tiny; // the little maze, worked out once
@@ -59,6 +66,14 @@ function makeHead(){
   for(let j=0;j<V;j++)for(let i=0;i<A;i++){const n=(i+1)%A,I=[j*A+i,j*A+n,(j+1)*A+n,(j+1)*A+i],[a,b,c,d]=I.map(k=>pts[k]),u=c.map((v,k)=>v-a[k]),v=d.map((w,k)=>w-b[k]),N=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...N)||1,y=(a[1]+c[1])/2,x=(a[0]+c[0])/2,z=(a[2]+c[2])/2;
     faces.push({i:I,n:N.map(k=>k/l),y,dark:z>.4&&(Math.abs(y-.535)<.03&&Math.abs(x)<.23||Math.abs(y+.33)<.035&&Math.abs(Math.abs(x)-.3)<.15)||y<-.62-.25*Math.max(0,.6-Math.abs(x))||z<-.05&&y<.45})}
   return{pts,faces,eyes:[spot(-.3,-.13),spot(.3,-.13)]}}
+// the skill blocks at the top of the page: they drop in, stack up, and light when tapped
+const PILE=[[0,['Python','JavaScript','SQL']],[.8,['FastAPI','React','Flask']],[-.1,['TensorFlow','OpenCV','MediaPipe']],[3.1,['Supabase','n8n']]],pile={over:'',t0:0,hit:[],tap:{}};
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); // brand colour, darkened enough for white text
+// the way out, at the bottom of the page: the fire follows your scroll and the cube runs ahead of it
+const FONT={F:'11111,10000,10000,11110,10000,10000,10000',A:'01110,10001,10001,11111,10001,10001,10001',R:'11110,10001,10001,11110,10100,10010,10001',Z:'11111,00001,00010,00100,01000,10000,11111'};
+const LETTERS=[...'FARAZ'].flatMap((ch,k)=>FONT[ch].split(',').flatMap((row,y)=>[...row].flatMap((v,x)=>v==='1'?[{k,x:k*6+x,z:6-y}]:[]))).sort((a,b)=>b.x-a.x||a.z-b.z),solid=new Set(LETTERS.map(b=>b.x+','+b.z));
+const wayOut={p:0,to:1,flare:[0,0,0,0,0],last:0,at:null};
+const blend=(a,b,k)=>`rgb(${a.map((v,i)=>v+(b[i]-v)*k|0)})`;
 function padlock(g,a,b,s){g.strokeStyle=INK;g.lineWidth=Math.max(1.5,s*.33);g.beginPath();g.arc(a,b-s*.55,s*.55,Math.PI,0);g.lineTo(a+s*.55,b);g.moveTo(a-s*.55,b-s*.55);g.lineTo(a-s*.55,b);g.stroke();g.fillStyle=INK;g.fillRect(a-s,b-s*.1,s*2,s*1.35);g.fillStyle=FIRE;g.fillRect(a-s*.16,b+s*.3,s*.32,s*.55)}
 const ART={
   nifty(g,w,h,t){ // made-up candles sliding past, with a marker under each low
@@ -157,6 +172,34 @@ const ART={
     if(q>5&&up>.02)alpha(up,()=>{ // the padlock drops onto the seat that is taken
       const k=ease((q-5)/.35),[a,b]=at(G+X(A[0])+.55,Y[A[1]]+.35,F+2.5+(1-k)*2),s=u*.52;padlock(g,a,b,s);
       const z=cl((q-5.1)/.7);if(z<1){g.globalAlpha*=1-z;g.strokeStyle=FIRE;g.beginPath();g.arc(a,b+s*.5,s*(1+z*4),0,7);g.stroke()}})},
+  blocks(g,w,h,t){
+    const A=5.4,B=2.6,D=2.1,u=Math.min(w/19,h/13.4),x0=(w-18.4*u)/2,y0=h/2+4.3*u,{at,box}=iso(g,u,x0,y0),q=still?9:t-(pile.t0||=t)-.35,late=[];let n=0; // a tapped block hops out in front, so it is drawn last
+   pile.hit=[];pile.u=u;
+    g.textAlign='center';g.textBaseline='middle';
+    PILE.forEach(([dx,row],z)=>{for(let k=row.length-1;k>=0;k--){const name=row[k],v=(q-n++*.09)/.55;if(v<0)continue;
+      const tap=cl(1-(t-(pile.tap[name]??-9))/1.1),on=tap>0,over=name===pile.over,x=dx+k*(A+.25)+(rnd(n)-.5)*.3,y=(rnd(n+40)-.5)*.7,H=z*D+(v<1?(1-v*v)*15:Math.max(0,Math.sin((v-1)*7))*.35*Math.max(0,1.45-v))+Math.abs(Math.sin(tap*Math.PI*2))*tap*1.2+(over?.25:0),brand=hex(SKILL[name][1]),draw=()=>{
+      if(on){const[a,b]=at(x+A/2,y+B,H+D/2),G=g.createRadialGradient(a,b,0,a,b,A*u);G.addColorStop(0,`rgba(${brand},${.6*tap})`);G.addColorStop(1,`rgba(${brand},0)`);g.fillStyle=G;g.fillRect(a-A*u,b-A*u,A*2*u,A*2*u)}
+      box(x,y,H,A,B,D-.06,blend([26,32,50],brand,on?.9:over?.72:.5));
+      const[a,b]=at(x,y+B,H);pile.hit.push([name,a,b]);g.save();g.transform(.97,-.14,0,.95,a,b-(D/2)*.92*u);g.fillStyle=INK;g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=u*.3;g.font=`750 ${u*1.05}px Anybody,sans-serif`;const m=g.measureText(name).width,f=Math.min(1,A*u*.86/m);g.scale(f,f);g.fillText(name,A*u/2/f,0);g.restore()};if(on)late.push(draw);else draw()}});late.forEach(d=>d());
+    g.textAlign='left';g.textBaseline='alphabetic'},
+  exit(g,w,h,t){
+    const S=wayOut,dt=Math.min(.1,t-S.last);S.last=t;S.p=still?1:S.p+(S.to-S.p)*(1-Math.exp(-dt*5));
+    const u=Math.min(w/39.5,h/15.4),{at,poly,side,box,line}=iso(g,u,(w-38.6*u)/2+2*u,h/2+4.2*u),p=S.p,front=-4+p*35,run=Math.min(33.6,-1+p*37),noise=(a,b)=>.5+.5*Math.sin(t*(5+a%3)+a*2.3+b*1.7);S.at={u,x0:(w-38.6*u)/2+2*u,y0:h/2+4.2*u};
+    poly('#0a0e16',[-2,-1,0],[-2,4,0],[36.4,4,0],[36.4,-1,0]);
+    const heat=(x,lead=3)=>cl((front-x)/lead),flame=(x,y,z,s,a)=>{g.globalAlpha=Math.min(1,a);box(x+.5-s/2,y+.5-s/2,z,s,s,s*(1+a),a>.75?'#ffd08a':FIRE);g.globalAlpha=1};
+    for(let x=30;x>=-1;x--){const k=heat(x,2);if(k){g.globalAlpha=k*.3;poly(FIRE,[x,-1,0],[x,4,0],[x+1,4,0],[x+1,-1,0]);g.globalAlpha=1}}
+    // the exit
+    const glow=.75+.25*Math.sin(t*2.5);g.globalAlpha=.9;poly(BLUE,[32.4,1.2,.02],[32.4,3.6,.02],[34.8,3.6,.02],[34.8,1.2,.02]);g.globalAlpha=.13*glow;poly(BLUE,[32.4,2.4,0],[34.8,2.4,0],[34.8,2.4,7],[32.4,2.4,7]);g.globalAlpha=1;
+    {const[a,b]=at(33.6,2.4,7.6);g.fillStyle=BLUE;g.textAlign='center';g.font=`750 ${Math.max(11,u*1.15)}px Anybody,sans-serif`;g.fillText('Exit',a,b);g.textAlign='left'}
+    // the name
+    const cold=[120,134,164],hot=[255,118,38],white=[255,214,150];S.flare=S.flare.map(v=>Math.max(0,v-dt*.4));
+    for(const b of LETTERS){const f=S.flare[b.k],k=Math.min(1.5,heat(b.x)*(.34+.5*noise(b.x,b.z))*(1.1-b.z*.07)+f*(1+.4*noise(b.z,b.x))),c=k<1?blend(cold,hot,k):blend(hot,white,(k-1)*2),X=b.x,Z=b.z;
+      side(c,.2,[X,1,Z],[X+1,1,Z],[X+1,1,Z+1],[X,1,Z+1]);if(!solid.has(X-1+','+Z))side(c,.45,[X,0,Z],[X,1,Z],[X,1,Z+1],[X,0,Z+1]);
+      if(!solid.has(X+','+(Z+1))){poly(c,[X,0,Z+1],[X,1,Z+1],[X+1,1,Z+1],[X+1,0,Z+1]);if(k>.4)flame(X,0,Z+1,.35+.5*noise(X*3,Z),k*(.45+.5*noise(X,Z*2)))}}
+    // fire on the path, and the cube ahead of it
+    for(let x=30;x>=-1;x--){const k=heat(x,1.5)*(.35+.65*Math.exp(-(front-x)/7));if(k>.05)for(const y of[1.3,2.7]){const m=noise(x*1.7,y*3);if(m>.35)flame(x+rnd(x+y)*.4,y,0,.3+.55*m*k,k*(.4+.6*m))}}
+    const hop=p<.985?Math.abs(Math.sin(run*1.6))*.5:Math.max(0,Math.sin(t*3))*.35;{const[a,b]=at(run,2.4,.6+hop),G=g.createRadialGradient(a,b,0,a,b,u*3.4);G.addColorStop(0,'rgba(210,235,255,.5)');G.addColorStop(1,'rgba(210,235,255,0)');g.fillStyle=G;g.fillRect(a-u*3.4,b-u*3.4,u*6.8,u*6.8)}box(run-.6,1.8,hop,1.2,1.2,1.2,'#ffffff');
+    for(let j=0;j<34;j++){const life=(t*(.25+rnd(j)*.3)+rnd(j+9))%1,x=rnd(j+20)*30,k=Math.max(heat(x),S.flare[Math.min(4,x/6|0)]);if(!k)continue;const[a,b]=at(x+Math.sin(t+j)*.6,1,2+life*8),z=Math.max(1.5,u*.16)*(1-life*.6);g.globalAlpha=(1-life)*k;g.fillStyle='#ffb26b';g.fillRect(a,b,z,z)}g.globalAlpha=1},
   firemaze(g,w,h,t){ // breadth-first search twice: once for the fire, once for the way out
     const C=31,R=17,n=C*R;
     if(!tiny){const W=new Uint8Array(n),nb=i=>[i%C?i-1:-1,i%C<C-1?i+1:-1,i-C,i+C].filter(k=>k>=0&&k<n);
@@ -193,14 +236,28 @@ function onScroll(){
   const P=all.map((e,i)=>end&&i>=A.length?1:Math.max(0,Math.min(1,(H*(i<A.length?1:.97)-top(e))/(H*(i<A.length?.8:.4)))));
   all.forEach((e,i)=>set(e,'--p',P[i]));A.forEach((e,i)=>set(e,'--q',e.q=i+1<A.length?P[i+1]:0));
   set(pg,'--y',pg.scrollTop/Math.max(1,pg.scrollHeight-H));
+  const c=pg.querySelector('.way .art');if(c){const y=c.getBoundingClientRect().top-base,left=pg.scrollHeight-H-pg.scrollTop,from=H*.85;wayOut.to=left<4?1:cl((from-y)/Math.max(1,from-(y-left)))}
 }
 $('#page').addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+// scroll to a project; they are sticky, so measure where they sit without that
+function pileUp(){
+  const c=art('blocks'),hit=e=>{const u=pile.u;return pile.hit.findLast(([,a,b])=>{const X=(e.offsetX-a)/(.97*u),Z=-(e.offsetY-b+.14*X*u)/(.92*u);return X>=0&&X<=5.4&&Z>=0&&Z<=2.1})?.[0]||''};
+  c.onpointermove=e=>{pile.over=hit(e);c.style.cursor=pile.over?'pointer':''};c.onpointerleave=()=>pile.over='';c.onclick=e=>{const n=hit(e);if(n)pile.tap[n]=performance.now()/1000};
+  return el('div',{className:'pile'},c)}
+function wayOutArt(){const c=art('exit');c.onclick=e=>{const{u,x0,y0}=wayOut.at,x=(e.offsetX-x0-.4*u)/(.97*u),z=-(e.offsetY-y0-.64*u+.14*x*u)/(.92*u);if(x>=0&&x<29&&z>-.5&&z<8)wayOut.flare[x/6|0]=1};return c}
+// the visitor's last escape, shown in the footer
+function lastRun(){
+  const box=$('.run');if(!box)return;let last,best=0;try{last=JSON.parse(localStorage.mazeLast||'null');best=+localStorage.mazeBest||0}catch{}
+  const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
+  box.replaceChildren(el('p',{textContent:last?`Your last escape took ${clock(last.time)}, with ${last.secrets} of ${last.of} secrets found.${best?` Your best time is ${clock(best)}.`:''}`:"You haven't escaped the maze yet. The cube made it out, can you?"}),el('button',{className:'btn',textContent:last?'Beat it':'Try it',onclick:()=>$('#back').click()}))}
 function buildPage(){
   const sec=(title,...c)=>el('section',{},el('h2',{textContent:title}),...c);
   $('#doc').append(
-    el('div',{className:'hello'},ignited('Syed Faraz Ahmad'),el('p',{textContent:STORY.about.items[0].p.replace("I'm studying","I'm a computer science student")}),links()),
+    el('div',{className:'hello'},el('div',{},ignited('Syed Faraz Ahmad'),el('p',{textContent:STORY.about.items[0].p.replace("I'm studying","I'm a computer science student")}),links()),pileUp()),
     sec('Projects',el('p',{className:'lead',textContent:"Eight things I've built, for clients, courses and myself. Scroll to go through them one by one."}),...WORK.map(k=>el('article',{},art(k),el('div',{},el('h3',{textContent:PROJECTS[k].t}),el('p',{className:'lead',textContent:PROJECTS[k].s}),facts(k),el('p',{className:'when',textContent:'Built with '+PROJECTS[k].k}),el('div',{className:'go'},demo(k),code(k)))))),
-    ...['experience','education','skills'].map(k=>sec(STORY[k].t,items(k))),
+    ...['experience','education'].map(k=>sec(STORY[k].t,items(k))),
+    sec('Skills',el('p',{className:'lead',textContent:STORY.skills.s}),badges()),
     sec('More about me',el('p',{className:'lead',textContent:STORY.about.s}),...STORY.about.items.slice(1).map(i=>el('p',{textContent:i.p}))),
-    sec('Get in touch',el('p',{className:'lead',textContent:'Have a role, a project or a question? Email is the best way to reach me.'}),links()));
+    sec('Get in touch',el('p',{className:'lead',textContent:'Have a role, a project or a question? Email is the best way to reach me.'}),links(),wayOutArt(),$('#back')&&el('div',{className:'run'})));
+  $('#doc').lastChild.classList.add('way');lastRun();
 }
