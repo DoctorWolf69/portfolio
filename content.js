@@ -1,31 +1,31 @@
 // Everything the site says lives here.
 const GH='https://github.com/DoctorWolf69/',MAIL='farazsahmad8502@gmail.com';
-// TODO before publishing: export a résumé PDF without the phone number and point this at it
-const RESUME='../resume/241210116_Syed Faraz Ahmad_Resume_FullStack.pdf';
+const RESUME='Syed-Faraz-Ahmad-Resume.pdf'; // made from ../resume/resume_fullstack.html without the phone number
+// t title, s one-line summary, b details, k tools, u code link, d live demo link
 const PROJECTS={
-  nifty:{t:'NIFTY options desk',s:'A live options dashboard with replay and backtesting.',b:['Streams live option ticks and tracks how fast open interest builds at key price levels.','Grades each setup and records paper trades. It never places real orders.','Replays any saved day and tests its signals against recorded prices.'],k:'Python, FastAPI, WebSocket, SQLite',u:GH+'nifty-dashboard'},
-  voice:{t:'Mini AI Voice KAM',s:"A voice agent that works out why a seller's sales dropped.",b:['Talks to a marketplace seller, finds the cause, agrees a plan and acts on it through 5 tools.','Python does the calculations, and the model is told to quote only those numbers.','You can interrupt it, and it replies in Hinglish. Uses mock seller data.'],k:'Python, FastAPI, Claude API, ElevenLabs',u:GH+'mini-ai-voice-kam'},
-  attendance:{t:'Smart attendance',s:'Face recognition that rejects photos and screens.',b:['The anti-spoofing model accepted 0 of 320 spoofs in testing.','Face model built from scratch: 99.5% test accuracy on 2,800 images of 14 students.','Team of 4. I worked on the face model and system integration.'],k:'Python, TensorFlow, OpenCV, MediaPipe',u:GH+'attendance-ml',l:'See the early prototype'},
-  credgraph:{t:'CredGraph',s:'A private map of which logins can reset which accounts.',b:['Finds single points of failure, such as one email that can reset dozens of accounts.','Spots recovery loops, where accounts can only rescue each other.','Runs offline in the browser. No passwords are stored.'],k:'JavaScript, Vite, PWA'},
-  giti:{t:'Giti Jewels',s:"A sales app for a jewellery brand's pop-up stalls.",b:['Freelance work that replaced pen and paper: QR scan-to-cart, split payments and customer lookup.','Imported a 1,001-product catalogue and automated WhatsApp invoices and low-stock alerts.','Also built their staff attendance and leave system.'],k:'Next.js, Supabase, n8n, WhatsApp Cloud API'},
-  malguard:{t:'MalGuard',s:'A command-line malware scanner.',b:['Checks files by hash and by suspicious patterns, using several threads.','Looks up unknown files on VirusTotal and quarantines infected ones.'],k:'Python, VirusTotal API',u:GH+'malguard'},
-  railway:{t:'Railway booking',s:'Train tickets with seat locking and payments.',b:['Pick a coach and seats, add passengers and pay with Stripe in test mode.','Locks seats to prevent double-booking. Includes a full admin side.'],k:'Python, Flask, MySQL, Stripe',u:GH+'railway-mgmt'},
-  firemaze:{t:'Fire in the Maze',s:'The course project that inspired this site.',b:['Escape a maze while fire spreads through it, with breadth-first search driving both sides.'],k:'Python, Streamlit, NumPy',u:GH+'fire_maze'}
+  nifty:{t:'NIFTY options desk',s:"A live dashboard for trading options on NIFTY, India's main stock index.",b:['It reads live option prices and shows where traders are building up positions, which hints at the levels the market may react to.','It grades each possible trade and records it as a practice trade. It never places real orders.','You can replay any saved day and check how its signals would have done against the recorded prices.'],k:'Python, FastAPI, WebSocket, SQLite',u:GH+'nifty-dashboard'},
+  voice:{t:'Mini AI Voice KAM',s:'An AI account manager that talks to online sellers and helps them fix falling sales.',b:["KAM means key account manager. The agent talks to a seller, finds out why sales dropped, agrees a plan and carries it out.",'Python does all the calculations, and the AI is told to quote only those numbers, so it is less likely to make figures up.','You can interrupt it like a real person, and it replies in Hinglish. The seller data is made up for the demo.'],k:'Python, FastAPI, Claude API, ElevenLabs',u:GH+'mini-ai-voice-kam'},
+  attendance:{t:'Smart attendance',s:"Takes class attendance by face, and can't be fooled by holding up a photo.",b:['It checks that a real person is there before marking them present. In testing it accepted 0 of 320 fake faces.','We built the face recognition model from scratch. It reached 99.5% test accuracy on 2,800 images of 14 students.','Made by a team of 4. I worked on the face model and on joining the parts into one system.'],k:'Python, TensorFlow, OpenCV, MediaPipe',u:GH+'attendance-ml',l:'See the early prototype'},
+  credgraph:{t:'CredGraph',s:'Shows what you would lose if one of your accounts got hacked.',b:['It maps which logins can reset which accounts, then points out the weak spots, such as one email that unlocks dozens of others.','It also finds recovery loops, where two accounts can only rescue each other, so losing both locks you out.','Everything stays in your browser and works offline. It never asks for a password.'],k:'JavaScript, Vite, PWA'},
+  giti:{t:'Giti Jewels',s:"A sales app I built for a jewellery brand's pop-up stalls.",b:['Staff used to write sales on paper. Now they scan a QR code to add an item, split the payment and look up the customer.','It holds a catalogue of 1,001 products, sends invoices on WhatsApp and warns the team when stock runs low.','I also built the system they use for staff attendance and leave.'],k:'Next.js, Supabase, n8n, WhatsApp Cloud API'},
+  malguard:{t:'MalGuard',s:'A malware scanner that runs from the command line.',b:['It compares each file with known malware and looks for suspicious patterns inside it, scanning several files at once.','If it does not recognise a file, it asks VirusTotal, a public malware database. Infected files are moved to quarantine.'],k:'Python, VirusTotal API',u:GH+'malguard'},
+  railway:{t:'Railway booking',s:'A train booking site, from choosing a seat to paying for it.',b:['Pick a coach and seats, add passengers and pay by card. Payments run in test mode, so no real money moves.','While you pay, your seat is locked, which stops two people booking the same one. Staff get their own admin side.'],k:'Python, Flask, MySQL, Stripe',u:GH+'railway-mgmt'},
+  firemaze:{t:'Fire in the Maze',s:'The course project that inspired this site.',b:['A runner has to escape a maze while fire spreads through it.','Both use breadth-first search, which explores a maze one step at a time in every direction. The fire uses it to spread, and the runner uses it to find a way out.'],k:'Python, Streamlit, NumPy',u:GH+'fire_maze'}
 };
 const STORY={
-  about:{t:'About me',s:'I like building systems that keep working when something goes wrong.',items:[
-    {h:'Now',p:'Computer science student at NIT Delhi, class of 2028. I build full-stack apps, AI agents, trading tools and security projects.'},
-    {h:'Before',p:'I grew up in Riyadh. I speak English, Hindi and Urdu.'},
-    {h:'Off the keyboard',p:'I help run the Cultural Club on campus.'}]},
-  experience:{t:'Experience',s:"Where I've worked.",items:[
-    {h:'Giti Jewels',d:'Freelance full-stack developer, Jun to Jul 2026',p:'Moved pop-up stall sales from pen and paper to a mobile app, and built their staff attendance system.'},
-    {h:'Skillfied Mentor',d:'Cybersecurity intern, Jan to Mar 2026',p:'Linux administration, network security, vulnerability assessments and system hardening.'},
-    {h:'Cultural Club, NIT Delhi',d:'Executive member, Aug 2024 to now',p:'Help plan and run large campus events, coordinating student teams on stage and logistics.'}]},
+  about:{t:'About me',s:"I'm Faraz, a computer science student who likes building things people can actually use.",items:[
+    {h:'What I do',p:"I'm studying at NIT Delhi and graduate in 2028. I build full-stack apps, AI agents, trading tools and security projects, and I like systems that keep working when something goes wrong."},
+    {h:"Where I'm from",p:'I grew up in Riyadh, Saudi Arabia, and moved to India for college. I speak English, Hindi and Urdu.'},
+    {h:'Outside of code',p:"I'm on the executive team of our Cultural Club, where I help plan and run campus events."}]},
+  experience:{t:'Experience',s:"Where I've worked, and what I did there.",items:[
+    {h:'Giti Jewels',d:'Freelance full-stack developer, Jun to Jul 2026',p:'Built the mobile app that replaced pen and paper at their pop-up stalls, plus a system for staff attendance and leave.'},
+    {h:'Skillfied Mentor',d:'Cybersecurity intern, Jan to Mar 2026',p:'Practised finding weak points in systems and fixing them, through labs in Linux, network security and system hardening.'},
+    {h:'Cultural Club, NIT Delhi',d:'Executive member, Aug 2024 to now',p:'Help plan and run large campus events, coordinating the student teams who handle the stage and logistics.'}]},
   education:{t:'Education',s:"Where I've studied.",items:[
-    {h:'NIT Delhi',d:'B.Tech Computer Science, 2024 to 2028',p:'Data structures and algorithms, databases, machine learning.'},
-    {h:'New Middle East International School, Riyadh',d:'2010 to 2024',p:'93.8% in Class 12. Hosted school events for audiences of 200+.'}]},
-  skills:{t:'Skills',s:'What I build with.',items:[
-    {h:'Languages',p:'Python, JavaScript, SQL, C, C++'},{h:'Web',p:'React, Next.js, FastAPI, Flask, Node.js, Tailwind CSS'},{h:'Machine learning',p:'TensorFlow, scikit-learn, OpenCV, MediaPipe'},{h:'Data',p:'PostgreSQL, MySQL, SQLite, MongoDB, Supabase'},{h:'Tools',p:'Docker, Git, Linux, n8n, Hyperledger Fabric'}]}
+    {h:'NIT Delhi',d:'B.Tech in Computer Science, 2024 to 2028',p:'National Institute of Technology, Delhi. Courses include data structures and algorithms, databases and machine learning.'},
+    {h:'New Middle East International School, Riyadh',d:'2010 to 2024',p:'Scored 93.8% in Class 12, the final school exams. Hosted school events for audiences of 200+.'}]},
+  skills:{t:'Skills',s:'The tools I use, and what I use them for.',items:[
+    {h:'Languages',p:'Python, JavaScript, SQL, C, C++'},{h:'Websites and apps',p:'React, Next.js, FastAPI, Flask, Node.js, Tailwind CSS'},{h:'Machine learning',p:'TensorFlow, scikit-learn, OpenCV, MediaPipe'},{h:'Storing data',p:'PostgreSQL, MySQL, SQLite, MongoDB, Supabase'},{h:'Running and automating',p:'Docker, Git, Linux, n8n, Hyperledger Fabric'}]}
 };
 
 const $=s=>document.querySelector(s),WORK=Object.keys(PROJECTS),KEYS=[...WORK,...Object.keys(STORY)],get=k=>PROJECTS[k]||STORY[k];
@@ -34,11 +34,20 @@ const anchor=(t,href,className='')=>el('a',{href,textContent:t,className});
 const links=()=>el('div',{className:'links'},anchor(MAIL,'mailto:'+MAIL),anchor('GitHub',GH.slice(0,-1)),anchor('LinkedIn','https://www.linkedin.com/in/farazsahmad/'),anchor('Résumé (PDF)',encodeURI(RESUME)));
 const items=k=>el('div',{className:'items'},...STORY[k].items.map(i=>el('div',{},el('h3',{textContent:i.h}),i.d&&el('p',{className:'when',textContent:i.d}),el('p',{textContent:i.p}))));
 const facts=k=>el('ul',{},...PROJECTS[k].b.map(x=>el('li',{textContent:x})));
+const demo=k=>PROJECTS[k].d?anchor('Try the demo',PROJECTS[k].d,'btn'):null;
 const code=k=>PROJECTS[k].u?anchor(PROJECTS[k].l||'View the code',PROJECTS[k].u,'btn'):null;
 
 // ---- one small drawing per project: draw(g, width, height, seconds) ----
 const BLUE='#8fd8ff',FIRE='#ff7a2b',INK='#e9edf4',LOW='#3a4458',rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5;return x-Math.floor(x)};
 let tiny; // the little maze, worked out once
+const cl=v=>Math.max(0,Math.min(1,v)),ease=v=>(v=cl(v),v*v*(3-2*v));
+// blocks seen from above at an angle: x runs along the scene, y comes towards us, z is up
+function iso(g,u,x0,y0){
+  const at=(x,y,z)=>[x0+(x*.97+y*.4)*u,y0+(y*.64-x*.14-z*.92)*u],path=(p,c)=>{g.beginPath();p.forEach((v,k)=>g[k?'lineTo':'moveTo'](...at(...v)));if(c)g.closePath()};
+  const poly=(c,...p)=>{path(p,1);g.fillStyle=c;g.fill()},side=(c,d,...p)=>{poly(c,...p);if(d)poly(`rgba(5,6,9,${d})`,...p)};
+  return{at,poly,side,line:(c,...p)=>{path(p);g.strokeStyle=c;g.stroke()},ball:(x,y,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(...at(x,y,z),r*u,0,7);g.fill()},
+    box(x,y,z,a,b,c,col){side(col,.42,[x,y,z],[x,y+b,z],[x,y+b,z+c],[x,y,z+c]);side(col,.22,[x,y+b,z],[x+a,y+b,z],[x+a,y+b,z+c],[x,y+b,z+c]);side(col,0,[x,y,z+c],[x,y+b,z+c],[x+a,y+b,z+c],[x+a,y,z+c])}}}
+function padlock(g,a,b,s){g.strokeStyle=INK;g.lineWidth=Math.max(1.5,s*.33);g.beginPath();g.arc(a,b-s*.55,s*.55,Math.PI,0);g.lineTo(a+s*.55,b);g.moveTo(a-s*.55,b-s*.55);g.lineTo(a-s*.55,b);g.stroke();g.fillStyle=INK;g.fillRect(a-s,b-s*.1,s*2,s*1.35);g.fillStyle=FIRE;g.fillRect(a-s*.16,b+s*.3,s*.32,s*.55)}
 const ART={
   nifty(g,w,h,t){ // made-up candles sliding past, with a marker under each low
     const n=26,s=w/n,o=t*1.4,f=Math.floor(o),P=i=>.5+.2*Math.sin(i*.31)+.13*Math.sin(i*.83+1)+.07*Math.sin(i*2.1),Y=v=>h*(.92-.84*v);
@@ -58,29 +67,80 @@ const ART={
     for(const[X,Y]of[[1,1],[1,-1],[-1,1],[-1,-1]]){g.beginPath();g.moveTo(cx+X*b,cy+Y*(b-l));g.lineTo(cx+X*b,cy+Y*b);g.lineTo(cx+X*(b-l),cy+Y*b);g.stroke()}
     if(q<2.6){g.fillStyle=BLUE;g.fillRect(cx-b,cy-b+2*b*Math.abs(Math.sin(q*1.2)),2*b,2)}
     else{g.fillStyle=c;g.font='650 17px Anybody,sans-serif';g.fillText(fake?'Photo rejected':'Live face',cx+b+16,cy+6)}},
-  credgraph(g,w,h,t){ // one login falls and takes everything behind it
-    const q=t%7,N=[[.5,.5]],E=[];
-    for(let i=0;i<4;i++){N.push([.5+.2*Math.cos(i*1.571+.5),.5+.24*Math.sin(i*1.571+.5)]);E.push([0,i+1])}
-    for(let i=0;i<12;i++){const v=i*.5236+.02;N.push([.5+.42*Math.cos(v),.5+.42*Math.sin(v)]);E.push([1+(i/3|0),5+i])}
-    const hit=i=>q>2+(i?i<5?.6+i*.15:1.4+(i-5)*.12:0)&&q<6.3,at=i=>[N[i][0]*w+Math.sin(t+i)*3,N[i][1]*h+Math.cos(t*.8+i)*3];
-    for(const[x,y]of E){g.strokeStyle=hit(y)?FIRE:LOW;g.beginPath();g.moveTo(...at(x));g.lineTo(...at(y));g.stroke()}
-    N.forEach((_,i)=>{g.fillStyle=hit(i)?FIRE:i&&i<5?BLUE:INK;g.beginPath();g.arc(...at(i),i?i<5?7:5:12,0,7);g.fill()})},
-  giti(g,w,h,t){ // a scanner passing over a tag (a pattern, not a working code)
-    const n=15,s=h*.84/n,x0=(w-n*s)/2,y0=h*.08,L=(t*.45%1.3)*n;
-    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=[[2,2],[n-3,2],[2,n-3]].find(([X,Y])=>Math.abs(x-X)<3&&Math.abs(y-Y)<3),ring=c&&Math.max(Math.abs(x-c[0]),Math.abs(y-c[1]));
-      if(c?ring!==1:rnd(x*31+y*17)>.52){g.globalAlpha=y<L?1:.45;g.fillStyle=y<L?BLUE:INK;g.fillRect(x0+x*s,y0+y*s,s-1,s-1)}}
-    g.globalAlpha=1;if(L<n){g.fillStyle=BLUE;g.fillRect(x0-18,y0+L*s,n*s+36,2)}},
-  malguard(g,w,h,t){ // files scanned left to right; infected ones get boxed in
-    const n=18,m=8,s=Math.min(w/(n+1),h/(m+.5)),x0=(w-n*s)/2,y0=(h-m*s)/2,L=(t*5)%(n+14);
-    for(let i=0;i<n*m;i++){const x=i%n,y=i/n|0,bad=rnd(i*3+5)>.94,done=x<L,p=s*(done&&!bad?.42:.62);
-      g.globalAlpha=done?1:.6;g.fillStyle=done?bad?FIRE:BLUE:LOW;g.fillRect(x0+x*s+(s-p)/2,y0+y*s+(s-p)/2,p,p);
-      if(bad&&done){g.globalAlpha=Math.min(1,(L-x)/3);g.strokeStyle=FIRE;g.strokeRect(x0+x*s,y0+y*s,s,s)}}
-    g.globalAlpha=1;if(L<n){g.fillStyle=INK;g.fillRect(x0+L*s,y0-4,2,m*s+8)}},
-  railway(g,w,h,t){ // two people reach for one seat; it locks for the first
-    const n=12,m=5,s=Math.min(w/(n+1),h/(m+1.4)),x0=(w-n*s)/2,y0=(h-(m+.8)*s)/2,q=t%8,pick=n+7;
-    for(let i=0;i<n*m;i++){const x=i%n,y=i/n|0,X=x0+x*s+s*.12,Y=y0+(y+(y>2?.8:0))*s+s*.12,p=s*.76;
-      if(i===pick&&q>2){const c=Math.max(0,1-(q-2)*1.2);g.fillStyle=FIRE;g.fillRect(X,Y,p,p);g.strokeStyle=INK;for(const d of[-1,1])g.strokeRect(X-4+d*c*s*3,Y-4,p+8,p+8)}
-      else if(i!==pick&&rnd(i+3)*9<q+1.5){g.fillStyle=LOW;g.fillRect(X,Y,p,p)}else{g.strokeStyle=BLUE;g.strokeRect(X,Y,p,p)}}},
+  credgraph(g,w,h,t){ // accounts as dominoes: one weak login falls and takes everything behind it
+    const q=t%10.5,u=Math.min(w/20.6,h/9.8),{at,side,line,poly}=iso(g,u,(w-20*u)/2,h/2+.2*u),lanes=[.2,2.5,4.8],X=k=>3.4+k*2.45;
+    const back=k=>ease((q-7.8-(5-k)*.13)/.6),fall=(s,d)=>cl((q-s)/d)**2;
+    poly('#0d121c',[-.8,-.6,0],[-.8,7.1,0],[17.4,7.1,0],[17.4,-.6,0]);
+    for(const y of lanes)line(q>2.9&&q<8?FIRE:LOW,[.6,3.4,0],[2,y+.7,0],[X(4)+.4,y+.7,0]);                    // what can reset what
+    const slab=(x,y,T,b,H,a,c)=>{const v=(dx,yy,dz)=>[x+T+(dx-T)*Math.cos(a)+dz*Math.sin(a),yy,-(dx-T)*Math.sin(a)+dz*Math.cos(a)]; // tips over its far bottom edge
+      side(c,0,v(0,y,H),v(0,y+b,H),v(T,y+b,H),v(T,y,H));side(c,.32,v(0,y,0),v(0,y+b,0),v(0,y+b,H),v(0,y,H));side(c,.12,v(0,y+b,0),v(T,y+b,0),v(T,y+b,H),v(0,y+b,H))};
+    lanes.forEach((y,l)=>{for(let k=4;k>=0;k--){const s=2.85+k*.3+l*.07,f=fall(s,.45)*(1-back(k));slab(X(k),y,.5,1.45,2.3,f*(k===4?1.5:1.02),f>.03?FIRE:k%2?BLUE:'#bfe6fa')}});
+    const f=fall(2.2,.75)*(1-back(-1)),weak=q>1&&q<8.6;slab(0,.2,.7,6.05,3.6,f*1.0,weak?FIRE:INK);
+    if(f<.05&&q>1&&q<3){const[a,b]=at(.4,3.2,4.9),z=ease((q-1)/.3);g.globalAlpha=z;g.fillStyle=FIRE;g.font=`800 ${u*1.25|0}px Anybody,sans-serif`;g.textAlign='center';g.fillText('@',a,b);g.textAlign='left';g.strokeStyle=FIRE;g.beginPath();g.arc(a,b-u*.38,u*(1.05+.15*Math.sin(q*9)),0,7);g.stroke();g.globalAlpha=1}},
+  giti(g,w,h,t){ // pop-up stall: scan the tag, tap to pay, and the invoice flies to the customer's phone
+    const q=t%9.5,u=Math.min(w/20.4,h/10.9),{at,poly,box,line}=iso(g,u,(w-19.8*u)/2,h/2+1.95*u),end=1-ease((q-8.7)/.6);
+    poly('#0d121c',[-.6,-.6,0],[-.6,5.5,0],[17.6,5.5,0],[17.6,-.6,0]);
+    const gem=(x,y,z,c)=>{box(x,y,z,.95,.95,.55,'#34466b');const[a,b]=at(x+.48,y+.48,z+1.15),s=u*.42;g.fillStyle=c;g.beginPath();g.moveTo(a-s,b-s*.3);g.lineTo(a-s*.5,b-s*.8);g.lineTo(a+s*.5,b-s*.8);g.lineTo(a+s,b-s*.3);g.lineTo(a,b+s*.8);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.moveTo(a-s*.4,b-s*.3);g.lineTo(a+s*.4,b-s*.3);g.lineTo(a,b+s*.8);g.fill()};
+    // back wall and shelf; one piece leaves the shelf to be sold
+    box(.2,0,0,.3,.3,6,'#4a5f8c');box(9.6,0,0,.3,.3,6,'#4a5f8c');poly('#141a26',[.5,.2,.2],[9.6,.2,.2],[9.6,.2,5.2],[.5,.2,5.2]);box(.7,.2,1.75,8.8,1.1,.2,'#22304a');
+    const m=ease(q/.9),sold=q<8.7;for(let k=0;k<5;k++)if(k!==2||q>9.1)gem(1+k*1.75,.25,1.95,k%2?FIRE:BLUE);
+    for(const x of[.2,9.6])box(x,2.2,0,.3,.3,5.6,'#4a5f8c');box(.4,2.7,0,9.4,2,1.7,'#2c3d5e');poly(FIRE,[.4,4.7,1.25],[9.8,4.7,1.25],[9.8,4.7,1.5],[.4,4.7,1.5]);
+    if(sold){g.globalAlpha=end;gem(4.5-m*.6,.25+m*2.95,1.95-m*.25+Math.sin(m*3.14)*.9,BLUE);
+      if(q>1&&q<2.5){const v=Math.abs(Math.sin((q-1)*2.1)),z=1.7+v*1.6;poly('rgba(143,216,255,.28)',[3.3,2.8,z],[3.3,4.6,z],[5.6,4.6,z],[5.6,2.8,z]);line(BLUE,[3.3,4.6,z],[5.6,4.6,z])}g.globalAlpha=1}          // scan
+    box(6.9,3.3,1.7,1.1,.9,.35,'#5b6a85');poly(q>3.4&&q<8.7?FIRE:BLUE,[7.05,3.45,2.06],[7.05,4.05,2.06],[7.85,4.05,2.06],[7.85,3.45,2.06]);             // card reader
+    if(q>2.5&&q<4.3){const v=ease((q-2.5)/.8)-ease((q-3.6)/.6);g.globalAlpha=v;box(6.8+(1-v)*2.5,3.35,2.25+(1-v)*2,1.4,.85,.08,INK);g.globalAlpha=1;const z=(q-3.35)/.6;if(z>0&&z<1){const[a,b]=at(7.4,3.8,2.2);g.globalAlpha=1-z;g.strokeStyle=FIRE;g.beginPath();g.arc(a,b,u*(.5+z*1.8),0,7);g.stroke();g.globalAlpha=1}}
+    for(let k=0;k<8;k++){const a=k*1.29-.1,b=a+1.29,c=k%2?INK:FIRE,hem=[[a,2.8,5.6],[b,2.8,5.6],[b,2.8,5.2],[(a+b)/2,2.8,5],[a,2.8,5.2]];poly(c,[a,-.2,6.4],[b,-.2,6.4],[b,2.8,5.6],[a,2.8,5.6]);poly(c,...hem);poly('rgba(5,6,9,.25)',...hem)} // awning
+    // the customer's phone
+    const P=12.9,F=3.1,got=q>5.7&&sold,on=(x,z,a,c,col)=>poly(col,[P+x,F,z],[P+x+a,F,z],[P+x+a,F,z+c],[P+x,F,z+c]);box(P,F-.45,.15,3.9,.45,7,'#5b6a85');on(.2,.4,3.5,6.5,'#0c1322');on(.2,6.2,3.5,.7,'#22304a');on(.45,4.9,2,.75,LOW);
+    if(got){const v=ease((q-5.7)/.35);g.globalAlpha=v*end;const z=2.2-(1-v)*.8;on(1.05,z,2.4,2.3,BLUE);on(1.3,z+1.6,1.4,.25,'#0c1322');on(1.3,z+1.1,1.9,.18,'#2b5f7c');on(1.3,z+.75,1.6,.18,'#2b5f7c');on(2.5,z+.2,.75,.3,FIRE);g.globalAlpha=1}
+    if(q>4.2&&q<5.75){const v=ease((q-4.2)/1.5),x=7+v*7.2,y=3.6-v*.4,z=2.2+v*1+Math.sin(v*3.14)*2.6;poly(INK,[x,y,z],[x+1.2,y,z+.1],[x+1.2,y,z+1.7],[x,y,z+1.6]);for(const k of[.45,.8,1.15])line('#7f90b0',[x+.2,y,z+k],[x+1,y,z+k+.07])}},   // invoice
+  malguard(g,w,h,t){ // files ride a belt through a scanner; infected ones are pushed off into a locked cage
+    const u=Math.min(w/21.2,h/10),{at,poly,box,line}=iso(g,u,(w-20.9*u)/2,h/2+.6*u),D=3.1,V=1.9,go=t*V,n=Math.floor(go/D),Z=1.3,bad=k=>((k%5)+5)%5===2;
+    poly('#0d121c',[-.4,-.4,0],[-.4,8,0],[18.4,8,0],[18.4,-.4,0]);
+    for(const x of[1,6,11.5,16.5])for(const y of[.9,3])box(x,y,0,.35,.35,Z-.3,'#34466b');box(0,.8,Z-.35,18,2.7,.35,'#2c3d5e');for(let x=(go%1.2);x<18;x+=1.2)line('#141a26',[x,.8,Z],[x,3.5,Z]);
+    const doc=(x,y,z,c,a=1)=>{if(a<=0)return;g.globalAlpha=a;box(x,y,z,1.5,.28,2,c);for(const k of[.5,.95,1.4])line('rgba(5,6,9,.55)',[x+.28,y+.28,z+k],[x+(k>1?.9:1.22),y+.28,z+k]);g.globalAlpha=1};
+    const S=6.6,O=11.6,seen=[];let caught=0;                                                                 // scanner at S, infected files leave at O
+    for(let k=n+1;k>n-8;k--){const x=go-k*D-1.6;if(x>17.8||x<-1.6)continue;seen.push([x,k])}
+    seen.sort((a,b)=>b[0]-a[0]);const edge=x=>Math.min(cl((x+1.4)/1.2),cl((17-x)/1.2)),color=(x,k)=>x<S+.4?'#8794ad':bad(k)?FIRE:BLUE;
+    for(const[x,k]of seen)if(x>=S+1&&!(bad(k)&&x>O))doc(x,2,Z,color(x,k),edge(x));
+    box(S,.2,0,1.3,.5,4.3,'#4a5f8c');for(const[x,k]of seen)if(x<S+1)doc(x,2,Z,color(x,k),edge(x));
+    const hit=seen.some(([x,k])=>bad(k)&&x>S+.4&&x<S+3.4);poly(hit?'rgba(255,122,43,.35)':'rgba(143,216,255,.28)',[S+.65,.7,Z],[S+.65,3.6,Z],[S+.65,3.6,4.3],[S+.65,.7,4.3]);
+    box(S,3.6,0,1.3,.5,4.3,'#4a5f8c');box(S-.15,.1,4.3,1.6,4.1,.6,'#5b7099');box(S+.4,2,4.9,.5,.5,.4,hit&&t*6%2<1?FIRE:hit?INK:BLUE);
+    // cage
+    const cx=11.2,cy=5,cw=4.6,cd=2.4,ch=2.7;poly('#141a26',[cx,cy,.02],[cx,cy+cd,.02],[cx+cw,cy+cd,.02],[cx+cw,cy,.02]);for(let k=0;k<=6;k++)line('#4a5670',[cx+k*cw/6,cy,0],[cx+k*cw/6,cy,ch]);
+    const last=5*Math.floor((n-2)/5)+2;for(const k of[last-5,last,last+5]){const x=go-k*D-1.6,d=(x-O)/V;if(d<=0)continue;const v=cl(d/.8);if(d>D*5/V+.5)continue;doc(O+v*1.1,2+v*4,Z*(1-v*v)+Math.sin(v*3.14)*1.3,FIRE,1-cl((d-D*5/V+.1)/.5))}
+    for(let k=0;k<=3;k++)line('#8794ad',[cx,cy+k*cd/3,0],[cx,cy+k*cd/3,ch]);for(let k=0;k<=6;k++)line('#aab6cc',[cx+k*cw/6,cy+cd,0],[cx+k*cw/6,cy+cd,ch]);
+    for(const z of[0,ch])line('#aab6cc',[cx,cy,z],[cx,cy+cd,z],[cx+cw,cy+cd,z],[cx+cw,cy,z],[cx,cy,z]);padlock(g,...at(cx+cw-1.1,cy+cd,1.5),u*.5)},
+  railway(g,w,h,t){ // a train stops, its roof lifts off and it fills up; two people want one seat, it locks for the first, the second is moved
+    const q=t%12,u=Math.min(w/23.8,h/9.6),x0=(w-23.4*u)/2,y0=h/2+1.1*u;
+    const go=-((1-cl(q/1.7))**3)*32+Math.max(0,q-9)**2*9,up=ease((q-1.9)/.8)-ease((q-8.1)/.8);  // where the train is; how far the roof is off
+    const{at,poly,box,ball,line}=iso(g,u,x0,y0);
+    for(let x=-6;x<32;x+=1.1)line('#232a37',[x,.3,-.5],[x,4.7,-.5]);for(const y of[1,4])line('#4a5670',[-8,y,-.45],[34,y,-.45]);  // track
+    const L=15,F=.35,H=2.3,G=go,alpha=(a,f)=>{if(a>.01){g.save();g.globalAlpha=a;f();g.restore()}};
+    const wheels=xs=>{for(const v of xs){const[X,Y]=at(G+v,5,-.02),a=G/.48;g.fillStyle='#0c1018';g.strokeStyle='#8794ad';g.beginPath();g.arc(X,Y,u*.46,0,7);g.fill();g.moveTo(X-Math.cos(a)*u*.46,Y-Math.sin(a)*u*.46);g.lineTo(X+Math.cos(a)*u*.46,Y+Math.sin(a)*u*.46);g.stroke()}};
+    // engine: a block with a sloping nose
+    const e=G+L+.5,b=at(e+6.4,2.5,.9),b2=at(e+14,2.5,.9),gl=g.createLinearGradient(...b,...b2);gl.addColorStop(0,'rgba(255,227,184,.4)');gl.addColorStop(1,'rgba(255,227,184,0)');poly(gl,[e+6.4,2.2,1],[e+14,-1.5,.2],[e+14,6.5,.2],[e+6.4,3.2,.8]);
+    box(e,0,F,3.4,5,2.5,'#2c3d5e');poly('#3a5079',[e+3.4,0,F+2.5],[e+3.4,5,F+2.5],[e+6.6,4.2,F+.9],[e+6.6,.8,F+.9]);poly('#22304a',[e+3.4,5,F],[e+6.6,4.2,F],[e+6.6,4.2,F+.9],[e+3.4,5,F+2.5]);
+    poly(BLUE,[e+3.7,.8,F+2.35],[e+3.7,4.2,F+2.35],[e+5.1,3.9,F+1.65],[e+5.1,1.1,F+1.65]);poly(BLUE,[e+1.9,5,F+1.3],[e+3.3,5,F+1.3],[e+3.3,5,F+2.1],[e+1.9,5,F+2.1]);poly(FIRE,[e,5,F+.55],[e+3.4,5,F+.55],[e+6.6,4.2,F+.3],[e+6.6,4.2,F+.55],[e+3.4,5,F+.85],[e,5,F+.85]);
+    wheels([L+1.5,L+2.7,L+5.2]);box(G+L,2,F,.5,1,.3,'#5b6a85');
+    // coach: floor and far wall, then seats back to front with the people walking down the aisle between them
+    box(G,0,F-.3,L,5,.3,'#1a2231');poly('#141a26',[G,0,F],[G+L,0,F],[G+L,0,F+H],[G,0,F+H]);for(let k=0;k<7;k++)poly('#22304a',[G+.8+k*2,0,F+1],[G+2.2+k*2,0,F+1],[G+2.2+k*2,0,F+1.9],[G+.8+k*2,0,F+1.9]);line('#5b6a85',[G,0,F+H],[G+L,0,F+H],[G+L,5,F+H]);
+    const X=r=>.8+r*2.35,Y=[.2,1.15,3,3.95],A=[2,3],B=[4,1];
+    const person=(x,y,z,c)=>{box(x,y,z,.5,.58,.75,c);ball(x+.25,y+.29,z+1.1,.32,c)};
+    const seat=(r,k)=>{const n=r*4+k+7,a=r===A[0]&&k===A[1],m=r===B[0]&&k===B[1],mine=a&&q>5,moved=m&&q>6.9,s=2.7+rnd(n+3)*4.6,full=!a&&!m&&rnd(n+40)<.8,x=G+X(r),y=Y[k];
+      const c=mine?FIRE:moved?INK:full&&q>s?'#7f90b0':BLUE;box(x+.12,y,F,.95,.82,.4,c);if(mine)person(x+.35,y+.1,F+.4,FIRE);else if(moved)person(x+.35,y+.1,F+.4,INK);else if(full)alpha(cl((q-s)*4),()=>person(x+.35,y+.1,F+.4+(1-ease((q-s)*3))*.8,'#7f90b0'));box(x,y,F,.18,.82,1,c)};
+    const walk=(path,v)=>{let k=Math.min(path.length-2,Math.floor(cl(v)*(path.length-1)));const f=cl(v)*(path.length-1)-k,p=path[k],n=path[k+1];return[G+p[0]+(n[0]-p[0])*f,p[1]+(n[1]-p[1])*f]};
+    const row=k=>{for(let r=5;r>=0;r--)seat(r,k)};row(0);row(1);
+    if(q>3&&q<5){const[x,y]=walk([[.2,2.1],[X(A[0])*.5,2.1],[X(A[0])+1.1,2.1],[X(A[0])+1.1,3.2]],(q-3)/1.9);person(x,y,F+Math.abs(Math.sin(q*9))*.1,FIRE)}
+    if(q>3.2&&q<6.9){const[x,y]=q<5.8?walk([[14.3,2.1],[X(A[0])+4,2.1],[X(A[0])+1.4,2.1]],(q-3.2)/1.9):walk([[X(A[0])+1.4,2.1],[X(B[0])+.35,2.1],[X(B[0])+.35,1.6]],(q-5.8)/1.1);person(x,y,F+(q<5.1||q>5.8?Math.abs(Math.sin(q*9))*.1:0),INK)}
+    row(2);row(3);
+    alpha(1-up,()=>{poly('#1f2a40',[G,5,F],[G+L,5,F],[G+L,5,F+H],[G,5,F+H]);poly('#141a26',[G,0,F],[G,5,F],[G,5,F+H],[G,0,F+H]);
+      for(let k=0;k<7;k++)poly('rgba(143,216,255,.75)',[G+.8+k*2,5,F+1],[G+2.2+k*2,5,F+1],[G+2.2+k*2,5,F+1.9],[G+.8+k*2,5,F+1.9])});
+    poly(FIRE,[G,5,F+.1],[G+L,5,F+.1],[G+L,5,F+.35],[G,5,F+.35]);wheels([1.5,2.8,12,13.3]);
+    alpha((1-up)**1.5,()=>{box(G-.1,-.1,F+H+up*3,L+.2,5.2,.35,'#34466b');for(const v of[3,8,12])box(G+v,1.7,F+H+.35+up*3,1.4,1.6,.25,'#4a5f8c')});  // roof
+    if(q>5&&up>.02)alpha(up,()=>{ // the padlock drops onto the seat that is taken
+      const k=ease((q-5)/.35),[a,b]=at(G+X(A[0])+.55,Y[A[1]]+.35,F+2.5+(1-k)*2),s=u*.52;padlock(g,a,b,s);
+      const z=cl((q-5.1)/.7);if(z<1){g.globalAlpha*=1-z;g.strokeStyle=FIRE;g.beginPath();g.arc(a,b+s*.5,s*(1+z*4),0,7);g.stroke()}})},
   firemaze(g,w,h,t){ // breadth-first search twice: once for the fire, once for the way out
     const C=31,R=17,n=C*R;
     if(!tiny){const W=new Uint8Array(n),nb=i=>[i%C?i-1:-1,i%C<C-1?i+1:-1,i-C,i+C].filter(k=>k>=0&&k<n);
@@ -92,22 +152,38 @@ const ART={
     B(tiny.path[Math.min(tiny.path.length-1,q|0)],.9,'#fff')}
 };
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.search.includes('3d'),live=new Set();
+document.documentElement.classList.toggle('still',still);
+if(!still){document.body.classList.add('opening');setTimeout(()=>document.body.classList.remove('opening'),8000)} // never keep the intro hidden if the maze fails to load
 const seen=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting?live.add(e.target):live.delete(e.target)));
 function art(k){const c=el('canvas',{className:'art'});c.dataset.k=k;c.setAttribute('aria-hidden','true');seen.observe(c);return c}
 function paintArt(now){
   for(const c of live){if(!c.isConnected){live.delete(c);seen.unobserve(c);continue}
+    if(c.parentNode.q>=1)continue; // hidden under the next project
     const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,2);if(c.width!==(w*D|0)||c.height!==(h*D|0)){c.width=w*D;c.height=h*D}
-    const g=c.getContext('2d');g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.5;ART[c.dataset.k](g,w,h,still?3.4:now/1000)}
+    const g=c.getContext('2d');g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.5;ART[c.dataset.k](g,w,h,still?({railway:7.4,giti:6.6,credgraph:1.8}[c.dataset.k]||3.4):now/1000)}
   requestAnimationFrame(paintArt)}
 requestAnimationFrame(paintArt);
 
 // ---- the page for people who skip the game ----
+// the name catches fire letter by letter
+function ignited(t){let n=0;const h=el('h1',{},...t.split(' ').flatMap((w,j)=>[j?' ':'',el('span',{},...[...w].map(c=>{const i=el('i',{textContent:c});i.style.setProperty('--i',n++);return i}))]));h.setAttribute('aria-label',t);return h}
+// tells the CSS how far each thing has scrolled into view
+function onScroll(){
+  if(still)return;const pg=$('#page'),H=pg.clientHeight,A=[...pg.querySelectorAll('article')],set=(e,k,v)=>e.style.setProperty(k,v.toFixed(3));
+  const all=[...A,...pg.querySelectorAll('#doc h2,#doc .items>div')],end=pg.scrollTop+H>=pg.scrollHeight-4;
+  // offsetTop ignores the moves the effects make themselves, so nothing jitters; sticky projects need the real position
+  const base=pg.getBoundingClientRect().top,top=e=>e.tagName==='ARTICLE'?e.getBoundingClientRect().top-base:e.offsetTop+(e.offsetParent===pg?0:e.offsetParent.offsetTop)-pg.scrollTop;
+  const P=all.map((e,i)=>end&&i>=A.length?1:Math.max(0,Math.min(1,(H*(i<A.length?1:.97)-top(e))/(H*(i<A.length?.8:.4)))));
+  all.forEach((e,i)=>set(e,'--p',P[i]));A.forEach((e,i)=>set(e,'--q',e.q=i+1<A.length?P[i+1]:0));
+  set(pg,'--y',pg.scrollTop/Math.max(1,pg.scrollHeight-H));
+}
+$('#page').addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
 function buildPage(){
   const sec=(title,...c)=>el('section',{},el('h2',{textContent:title}),...c);
   $('#doc').append(
-    el('div',{className:'hello'},el('h1',{textContent:'Syed Faraz Ahmad'}),el('p',{textContent:STORY.about.items[0].p}),links()),
-    sec('Projects',...WORK.map(k=>el('article',{},art(k),el('div',{},el('h3',{textContent:PROJECTS[k].t}),el('p',{className:'lead',textContent:PROJECTS[k].s}),facts(k),el('p',{className:'when',textContent:PROJECTS[k].k}),code(k))))),
+    el('div',{className:'hello'},ignited('Syed Faraz Ahmad'),el('p',{textContent:STORY.about.items[0].p.replace("I'm studying","I'm a computer science student")}),links()),
+    sec('Projects',el('p',{className:'lead',textContent:"Eight things I've built, for clients, courses and myself. Scroll to go through them one by one."}),...WORK.map(k=>el('article',{},art(k),el('div',{},el('h3',{textContent:PROJECTS[k].t}),el('p',{className:'lead',textContent:PROJECTS[k].s}),facts(k),el('p',{className:'when',textContent:'Built with '+PROJECTS[k].k}),el('div',{className:'go'},demo(k),code(k)))))),
     ...['experience','education','skills'].map(k=>sec(STORY[k].t,items(k))),
-    sec('A bit more about me',el('p',{className:'lead',textContent:STORY.about.s}),...STORY.about.items.slice(1).map(i=>el('p',{textContent:i.p}))),
-    sec('Get in touch',links()));
+    sec('More about me',el('p',{className:'lead',textContent:STORY.about.s}),...STORY.about.items.slice(1).map(i=>el('p',{textContent:i.p}))),
+    sec('Get in touch',el('p',{className:'lead',textContent:'Have a role, a project or a question? Email is the best way to reach me.'}),links()));
 }
