@@ -71,9 +71,9 @@ function makeHead(){
 const PILE=[[0,['Python','JavaScript','SQL']],[.8,['FastAPI','React','Flask']],[-.1,['TensorFlow','OpenCV','MediaPipe']],[3.1,['Supabase','n8n']]],pile={over:'',t0:0,hit:[],tap:{}};
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); // brand colour, darkened enough for white text
 // the way out, at the bottom of the page: the fire follows your scroll and the cube runs ahead of it
-const FONT={F:'11111,10000,10000,11110,10000,10000,10000',A:'01110,10001,10001,11111,10001,10001,10001',R:'11110,10001,10001,11110,10100,10010,10001',Z:'11111,00001,00010,00100,01000,10000,11111'};
-const LETTERS=[...'FARAZ'].flatMap((ch,k)=>FONT[ch].split(',').flatMap((row,y)=>[...row].flatMap((v,x)=>v==='1'?[{k,x:k*6+x,z:6-y}]:[]))).sort((a,b)=>b.x-a.x||a.z-b.z),solid=new Set(LETTERS.map(b=>b.x+','+b.z));
-const wayOut={p:0,to:1,flare:[0,0,0,0,0],last:0,at:null};
+const FONT={'4':'10001,10001,10001,11111,00001,00001,00001','0':'01110,10001,10011,10101,11001,10001,01110',F:'11111,10000,10000,11110,10000,10000,10000',A:'01110,10001,10001,11111,10001,10001,10001',R:'11110,10001,10001,11110,10100,10010,10001',Z:'11111,00001,00010,00100,01000,10000,11111'};
+const spell=word=>{const L=[...word].flatMap((ch,k)=>FONT[ch].split(',').flatMap((row,y)=>[...row].flatMap((v,x)=>v==='1'?[{k,x:k*6+x,z:6-y}]:[]))).sort((a,b)=>b.x-a.x||a.z-b.z);return{L,solid:new Set(L.map(b=>b.x+','+b.z)),E:word.length*6}};
+const wayOut={word:'FARAZ',rate:5,p:0,to:1,flare:[0,0,0,0,0],last:0,at:null};
 const blend=(a,b,k)=>`rgb(${a.map((v,i)=>v+(b[i]-v)*k|0)})`;
 function padlock(g,a,b,s){g.strokeStyle=INK;g.lineWidth=Math.max(1.5,s*.33);g.beginPath();g.arc(a,b-s*.55,s*.55,Math.PI,0);g.lineTo(a+s*.55,b);g.moveTo(a-s*.55,b-s*.55);g.lineTo(a-s*.55,b);g.stroke();g.fillStyle=INK;g.fillRect(a-s,b-s*.1,s*2,s*1.35);g.fillStyle=FIRE;g.fillRect(a-s*.16,b+s*.3,s*.32,s*.55)}
 const ART={
@@ -102,13 +102,21 @@ const ART={
     if(p>.7&&!done){g.fillStyle=BLUE;g.shadowColor=BLUE;g.shadowBlur=14;g.fillRect(cx-b*.86,cy+scan*R,b*1.72,2);g.shadowBlur=0}
     if(done){g.fillStyle=tone;const x=cx+b*.86+R*.22,f=Math.max(13,Math.min(24,w*.042));g.font=`700 ${f}px Anybody,sans-serif`;g.fillText(fake?'Photo':'Real face',x,cy-2);g.fillStyle='#aab3c2';g.font=`400 ${f*.72}px Anybody,sans-serif`;g.fillText(fake?'Flat, rejected':'Marked present',x,cy+f*.95)}
     g.globalAlpha=1},
-  credgraph(g,w,h,t){ // one login falls and takes everything behind it
-    const q=t%7,N=[[.5,.5]],E=[];
+  credgraph(g,w,h,t){ // a virus gets into the one weak login, and the infection spreads to every account it can reset
+    const q=t%8,N=[[.5,.5]],E=[],RED='#ff4d5e',red=[255,77,94],T=1.7,back=ease((q-6.5)/.9);
     for(let i=0;i<4;i++){N.push([.5+.2*Math.cos(i*1.571+.5),.5+.24*Math.sin(i*1.571+.5)]);E.push([0,i+1])}
     for(let i=0;i<12;i++){const v=i*.5236+.02;N.push([.5+.42*Math.cos(v),.5+.42*Math.sin(v)]);E.push([1+(i/3|0),5+i])}
-    const hit=i=>q>2+(i?i<5?.6+i*.15:1.4+(i-5)*.12:0)&&q<6.3,at=i=>[N[i][0]*w+Math.sin(t+i)*3,N[i][1]*h+Math.cos(t*.8+i)*3];
-    for(const[x,y]of E){g.strokeStyle=hit(y)?FIRE:LOW;g.beginPath();g.moveTo(...at(x));g.lineTo(...at(y));g.stroke()}
-    N.forEach((_,i)=>{g.fillStyle=hit(i)?FIRE:i&&i<5?BLUE:INK;g.beginPath();g.arc(...at(i),i?i<5?7:5:12,0,7);g.fill()})},
+    const due=i=>T+(i?i<5?.45+i*.12:1.15+(i-5)*.09:0),at=i=>[N[i][0]*w+Math.sin(t+i)*3,N[i][1]*h+Math.cos(t*.8+i)*3];
+    for(const[x,y]of E){const[a,b]=at(x),[c,d]=at(y),k=cl((q-due(x))/(due(y)-due(x)));g.strokeStyle=LOW;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();
+      if(k>0&&back<1){g.globalAlpha=1-back;g.strokeStyle=RED;g.lineWidth=2.2;g.beginPath();g.moveTo(a,b);g.lineTo(a+(c-a)*k,b+(d-b)*k);g.stroke();g.lineWidth=1.5;g.globalAlpha=1}}
+    N.forEach((_,i)=>{const s=q-due(i),k=s>0?1-back:0,base=hex(i?i<5?BLUE:INK:INK),R=(i?i<5?7:5:12)*(1+.6*Math.max(0,1-s/.35)*(s>0)),[a,b]=at(i);
+      if(k>.5){g.fillStyle=`rgba(${red},.18)`;g.beginPath();g.arc(a,b,R*2.2,0,7);g.fill()}g.fillStyle=blend(base,red,k);g.beginPath();g.arc(a,b,R,0,7);g.fill()});
+    if(q<T){const v=ease(q/T),[hx,hy]=at(0),x=-.08*w+(hx+.08*w)*v,y=.12*h+(hy-.12*h)*v+Math.sin(q*7)*h*.04*(1-v),r=Math.max(6,Math.min(w,h)*.035);   // the virus
+      g.save();g.translate(x,y);g.rotate(t*2.5);g.strokeStyle=g.fillStyle=RED;g.lineWidth=2;for(let k=0;k<8;k++){const a=k*.785;g.beginPath();g.moveTo(Math.cos(a)*r,Math.sin(a)*r);g.lineTo(Math.cos(a)*r*1.6,Math.sin(a)*r*1.6);g.stroke();g.beginPath();g.arc(Math.cos(a)*r*1.7,Math.sin(a)*r*1.7,r*.22,0,7);g.fill()}
+      g.shadowColor=RED;g.shadowBlur=r*1.5;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore();g.lineWidth=1.5}
+    else if(q<T+.8){const[a,b]=at(0),v=(q-T)/.8;g.strokeStyle=RED;g.globalAlpha=1-v;g.lineWidth=3;g.beginPath();g.arc(a,b,12+v*Math.min(w,h)*.45,0,7);g.stroke();g.lineWidth=1.5;g.globalAlpha=1}   // impact
+    if(q>3.5&&back<1){const f=Math.max(12,Math.min(17,w*.034)),m='One weak login, 16 accounts lost';g.globalAlpha=Math.min(1,(q-3.5)*3)*(1-back);g.font=`700 ${f}px Anybody,sans-serif`;g.textAlign='center';const tw=g.measureText(m).width;
+      g.fillStyle='rgba(5,6,9,.85)';g.fillRect(w/2-tw/2-10,h-f*1.9,tw+20,f*1.6);g.fillStyle=RED;g.fillText(m,w/2,h-f*.75);g.textAlign='left';g.globalAlpha=1}},
   giti(g,w,h,t){ // pop-up stall: scan the tag, tap to pay, and the invoice flies to the customer's phone
     const q=t%9.5,u=Math.min(w/20.4,h/10.9),{at,poly,box,line}=iso(g,u,(w-19.8*u)/2,h/2+1.95*u),end=1-ease((q-8.7)/.6);
     poly('#0d121c',[-.6,-.6,0],[-.6,5.5,0],[17.6,5.5,0],[17.6,-.6,0]);
@@ -184,23 +192,23 @@ const ART={
       const[a,b]=at(x,y+B,H);pile.hit.push([name,a,b]);g.save();g.transform(.97,-.14,0,.95,a,b-(D/2)*.92*u);g.fillStyle=INK;g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=u*.3;g.font=`750 ${u*1.05}px Anybody,sans-serif`;const m=g.measureText(name).width,f=Math.min(1,A*u*.86/m);g.scale(f,f);g.fillText(name,A*u/2/f,0);g.restore()};if(on)late.push(draw);else draw()}});late.forEach(d=>d());
     g.textAlign='left';g.textBaseline='alphabetic'},
   exit(g,w,h,t){
-    const S=wayOut,dt=Math.min(.1,t-S.last);S.last=t;S.p=still?1:S.p+(S.to-S.p)*(1-Math.exp(-dt*5));
-    const u=Math.min(w/39.5,h/15.4),{at,poly,side,box,line}=iso(g,u,(w-38.6*u)/2+2*u,h/2+4.2*u),p=S.p,front=-4+p*35,run=Math.min(33.6,-1+p*37),noise=(a,b)=>.5+.5*Math.sin(t*(5+a%3)+a*2.3+b*1.7);S.at={u,x0:(w-38.6*u)/2+2*u,y0:h/2+4.2*u};
-    poly('#0a0e16',[-2,-1,0],[-2,4,0],[36.4,4,0],[36.4,-1,0]);
+    const S=wayOut,dt=Math.min(.1,t-S.last);S.last=t;S.p=still?1:S.p+(S.to-S.p)*(1-Math.exp(-dt*S.rate));const{L:LETTERS,solid,E}=S.shape||=spell(S.word);
+    const u=Math.min(w/(E+9.5),h/15.4),{at,poly,side,box,line}=iso(g,u,(w-(E+8.6)*u)/2+2*u,h/2+4.2*u),p=S.p,front=-4+p*(E+5),run=Math.min(E+3.6,-1+p*(E+7)),noise=(a,b)=>.5+.5*Math.sin(t*(5+a%3)+a*2.3+b*1.7);S.at={u,x0:(w-(E+8.6)*u)/2+2*u,y0:h/2+4.2*u};
+    poly('#0a0e16',[-2,-1,0],[-2,4,0],[E+6.4,4,0],[E+6.4,-1,0]);
     const heat=(x,lead=3)=>cl((front-x)/lead),flame=(x,y,z,s,a)=>{g.globalAlpha=Math.min(1,a);box(x+.5-s/2,y+.5-s/2,z,s,s,s*(1+a),a>.75?'#ffd08a':FIRE);g.globalAlpha=1};
-    for(let x=30;x>=-1;x--){const k=heat(x,2);if(k){g.globalAlpha=k*.3;poly(FIRE,[x,-1,0],[x,4,0],[x+1,4,0],[x+1,-1,0]);g.globalAlpha=1}}
+    for(let x=E;x>=-1;x--){const k=heat(x,2);if(k){g.globalAlpha=k*.3;poly(FIRE,[x,-1,0],[x,4,0],[x+1,4,0],[x+1,-1,0]);g.globalAlpha=1}}
     // the exit
-    const glow=.75+.25*Math.sin(t*2.5);g.globalAlpha=.9;poly(BLUE,[32.4,1.2,.02],[32.4,3.6,.02],[34.8,3.6,.02],[34.8,1.2,.02]);g.globalAlpha=.13*glow;poly(BLUE,[32.4,2.4,0],[34.8,2.4,0],[34.8,2.4,7],[32.4,2.4,7]);g.globalAlpha=1;
-    {const[a,b]=at(33.6,2.4,7.6);g.fillStyle=BLUE;g.textAlign='center';g.font=`750 ${Math.max(11,u*1.15)}px Anybody,sans-serif`;g.fillText('Exit',a,b);g.textAlign='left'}
+    const glow=.75+.25*Math.sin(t*2.5);g.globalAlpha=.9;poly(BLUE,[E+2.4,1.2,.02],[E+2.4,3.6,.02],[E+4.8,3.6,.02],[E+4.8,1.2,.02]);g.globalAlpha=.13*glow;poly(BLUE,[E+2.4,2.4,0],[E+4.8,2.4,0],[E+4.8,2.4,7],[E+2.4,2.4,7]);g.globalAlpha=1;
+    {const[a,b]=at(E+3.6,2.4,7.6);g.fillStyle=BLUE;g.textAlign='center';g.font=`750 ${Math.max(11,u*1.15)}px Anybody,sans-serif`;g.fillText('Exit',a,b);g.textAlign='left'}
     // the name
     const cold=[120,134,164],hot=[255,118,38],white=[255,214,150];S.flare=S.flare.map(v=>Math.max(0,v-dt*.4));
     for(const b of LETTERS){const f=S.flare[b.k],k=Math.min(1.5,heat(b.x)*(.34+.5*noise(b.x,b.z))*(1.1-b.z*.07)+f*(1+.4*noise(b.z,b.x))),c=k<1?blend(cold,hot,k):blend(hot,white,(k-1)*2),X=b.x,Z=b.z;
       side(c,.2,[X,1,Z],[X+1,1,Z],[X+1,1,Z+1],[X,1,Z+1]);if(!solid.has(X-1+','+Z))side(c,.45,[X,0,Z],[X,1,Z],[X,1,Z+1],[X,0,Z+1]);
       if(!solid.has(X+','+(Z+1))){poly(c,[X,0,Z+1],[X,1,Z+1],[X+1,1,Z+1],[X+1,0,Z+1]);if(k>.4)flame(X,0,Z+1,.35+.5*noise(X*3,Z),k*(.45+.5*noise(X,Z*2)))}}
     // fire on the path, and the cube ahead of it
-    for(let x=30;x>=-1;x--){const k=heat(x,1.5)*(.35+.65*Math.exp(-(front-x)/7));if(k>.05)for(const y of[1.3,2.7]){const m=noise(x*1.7,y*3);if(m>.35)flame(x+rnd(x+y)*.4,y,0,.3+.55*m*k,k*(.4+.6*m))}}
+    for(let x=E;x>=-1;x--){const k=heat(x,1.5)*(.35+.65*Math.exp(-(front-x)/7));if(k>.05)for(const y of[1.3,2.7]){const m=noise(x*1.7,y*3);if(m>.35)flame(x+rnd(x+y)*.4,y,0,.3+.55*m*k,k*(.4+.6*m))}}
     const hop=p<.985?Math.abs(Math.sin(run*1.6))*.5:Math.max(0,Math.sin(t*3))*.35;{const[a,b]=at(run,2.4,.6+hop),G=g.createRadialGradient(a,b,0,a,b,u*3.4);G.addColorStop(0,'rgba(206,210,255,.5)');G.addColorStop(1,'rgba(206,210,255,0)');g.fillStyle=G;g.fillRect(a-u*3.4,b-u*3.4,u*6.8,u*6.8)}box(run-.6,1.8,hop,1.2,1.2,1.2,'#ffffff');
-    for(let j=0;j<34;j++){const life=(t*(.25+rnd(j)*.3)+rnd(j+9))%1,x=rnd(j+20)*30,k=Math.max(heat(x),S.flare[Math.min(4,x/6|0)]);if(!k)continue;const[a,b]=at(x+Math.sin(t+j)*.6,1,2+life*8),z=Math.max(1.5,u*.16)*(1-life*.6);g.globalAlpha=(1-life)*k;g.fillStyle='#ffb26b';g.fillRect(a,b,z,z)}g.globalAlpha=1},
+    for(let j=0;j<34;j++){const life=(t*(.25+rnd(j)*.3)+rnd(j+9))%1,x=rnd(j+20)*E,k=Math.max(heat(x),S.flare[Math.min(S.flare.length-1,x/6|0)]);if(!k)continue;const[a,b]=at(x+Math.sin(t+j)*.6,1,2+life*8),z=Math.max(1.5,u*.16)*(1-life*.6);g.globalAlpha=(1-life)*k;g.fillStyle='#ffb26b';g.fillRect(a,b,z,z)}g.globalAlpha=1},
   land(g,w,h,t){ // a plot is listed, requested and approved; each step is chained as a block that cannot be changed
     const q=t%10.5,u=Math.min(w/21,h/10.4),{at,poly,box,line}=iso(g,u,(w-20.4*u)/2,h/2+.75*u),fade=Math.min(1,q*3,(10.5-q)*2.5);g.globalAlpha=fade;
     const STEP=[[1,'Listed',BLUE],[3.3,'Requested','#ffc861'],[5.6,'Approved','#7dffb0']],now=STEP.filter(s=>q>s[0]).at(-1);
@@ -238,7 +246,7 @@ function paintArt(now){
     if(c.parentNode.q>=1)continue; // hidden under the next project
     if(c.dataset.k==='attendance'&&!still&&(c.skip=!c.skip))continue; // the head is the heaviest drawing: every other frame is enough
     const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,2);if(c.width!==(w*D|0)||c.height!==(h*D|0)){c.width=w*D;c.height=h*D}
-    const g=c.getContext('2d',{willReadFrequently:c.dataset.k==='attendance'});g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.5;ART[c.dataset.k](g,w,h,still?({railway:7.4,giti:6.6,credgraph:3.4,attendance:4,land:8.2}[c.dataset.k]||3.4):now/1000)}
+    const g=c.getContext('2d',{willReadFrequently:c.dataset.k==='attendance'});g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,w,h);g.lineWidth=1.5;ART[c.dataset.k](g,w,h,still?({railway:7.4,giti:6.6,credgraph:4.6,attendance:4,land:8.2}[c.dataset.k]||3.4):now/1000)}
   requestAnimationFrame(paintArt)}
 requestAnimationFrame(paintArt);
 
@@ -246,8 +254,9 @@ requestAnimationFrame(paintArt);
 // the name catches fire letter by letter
 function ignited(t){let n=0;const h=el('h1',{},...t.split(' ').flatMap((w,j)=>[j?' ':'',el('span',{},...[...w].map(c=>{const i=el('i',{textContent:c});i.style.setProperty('--i',n++);return i}))]));h.setAttribute('aria-label',t);return h}
 // the top bar names the section you are in, and in Projects which one; a change slides the old label out and the new one in
-let shown='';
+let shown='',whenWhere=0;
 function where(pg){
+  const now=performance.now();if(now-whenWhere<150){clearTimeout(where.t);where.t=setTimeout(()=>where(pg),160);return}whenWhere=now; // ponytail: checked at most every 150 ms, reading every section's position on each scroll event slowed scrolling
   const H=pg.clientHeight,s=[...$('#doc').children].filter(e=>e.getBoundingClientRect().top<H*.35).at(-1),bits=[];
   if(s&&s.tagName==='SECTION'){bits.push(s.querySelector('h2').textContent);const A=[...s.querySelectorAll('article')],i=A.findLastIndex(a=>a.getBoundingClientRect().top<H*.5),n=x=>String(x).padStart(2,'0');if(i>=0)bits.push(`${n(i+1)} / ${n(A.length)}`,A[i].querySelector('h3').textContent)}
   const key=bits.join('|');if(key===shown)return;shown=key;const box=$('#where');
@@ -256,7 +265,7 @@ function where(pg){
 }
 // tells the CSS how far each thing has scrolled into view
 function onScroll(){
-  const pg0=$('#page');if(pg0.clientHeight)where(pg0);if(still)return;const pg=$('#page'),H=pg.clientHeight,A=[...pg.querySelectorAll('article')],set=(e,k,v)=>e.style.setProperty(k,v.toFixed(3));
+  const pg0=$('#page');if(!pg0)return;if(pg0.clientHeight)where(pg0);if(still)return;const pg=$('#page'),H=pg.clientHeight,A=[...pg.querySelectorAll('article')],set=(e,k,v)=>e.style.setProperty(k,v.toFixed(3));
   const all=[...A,...pg.querySelectorAll('#doc h2,#doc .items>div')],end=pg.scrollTop+H>=pg.scrollHeight-4;
   // offsetTop ignores the moves the effects make themselves, so nothing jitters; sticky projects need the real position
   const base=pg.getBoundingClientRect().top,top=e=>e.tagName==='ARTICLE'?e.getBoundingClientRect().top-base:e.offsetTop+(e.offsetParent===pg?0:e.offsetParent.offsetTop)-pg.scrollTop;
@@ -265,13 +274,13 @@ function onScroll(){
   set(pg,'--y',pg.scrollTop/Math.max(1,pg.scrollHeight-H));
   const c=pg.querySelector('.way .art');if(c){const y=c.getBoundingClientRect().top-base,left=pg.scrollHeight-H-pg.scrollTop,from=H*.85;wayOut.to=left<4?1:cl((from-y)/Math.max(1,from-(y-left)))}
 }
-$('#page').addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+$('#page')?.addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
 // scroll to a project; they are sticky, so measure where they sit without that
 function pileUp(){
   const c=art('blocks'),hit=e=>{const u=pile.u;return pile.hit.findLast(([,a,b])=>{const X=(e.offsetX-a)/(.97*u),Z=-(e.offsetY-b+.14*X*u)/(.92*u);return X>=0&&X<=5.4&&Z>=0&&Z<=2.1})?.[0]||''};
   c.onpointermove=e=>{pile.over=hit(e);c.style.cursor=pile.over?'pointer':''};c.onpointerleave=()=>pile.over='';c.onclick=e=>{const n=hit(e);if(n)pile.tap[n]=performance.now()/1000};
   return el('div',{className:'pile'},c)}
-function wayOutArt(){const c=art('exit');c.onclick=e=>{const{u,x0,y0}=wayOut.at,x=(e.offsetX-x0-.4*u)/(.97*u),z=-(e.offsetY-y0-.64*u+.14*x*u)/(.92*u);if(x>=0&&x<29&&z>-.5&&z<8)wayOut.flare[x/6|0]=1};return c}
+function wayOutArt(){const c=art('exit');c.onclick=e=>{const{u,x0,y0}=wayOut.at,x=(e.offsetX-x0-.4*u)/(.97*u),z=-(e.offsetY-y0-.64*u+.14*x*u)/(.92*u);if(x>=0&&x<wayOut.word.length*6-1&&z>-.5&&z<8)wayOut.flare[x/6|0]=1};return c}
 // the visitor's last escape, shown in the footer
 function lastRun(){
   const box=$('.run');if(!box)return;let last,best=0;try{last=JSON.parse(localStorage.mazeLast||'null');best=+localStorage.mazeBest||0}catch{}

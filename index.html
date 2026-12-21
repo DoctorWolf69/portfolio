@@ -52,7 +52,16 @@ ul{list-style:none;padding:0;display:grid;gap:.55rem}
 #dots{display:flex;margin-left:-7px}
 #dots button{width:26px;height:30px;display:grid;place-items:center;color:var(--accent)}#dots .me{color:var(--me)}
 #dots button::before{content:"";width:12px;height:12px;border:2px solid;transition:background .3s}
-#dots .found::before{background:currentColor}#dots button:hover::before{background:var(--hi)}
+#dots .found::before{background:currentColor}
+#dots button{position:relative}
+#dots button::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:4px;padding:.35rem .6rem;white-space:nowrap;pointer-events:none;
+  font:700 .8rem/1.2 Anybody,sans-serif;font-stretch:115%;color:var(--hi);background:rgb(5 6 9/.92);border:1px solid currentColor;border-left-width:3px;box-shadow:0 6px 20px -6px currentColor;
+  opacity:0;translate:0 -4px;transition:opacity .15s,translate .2s cubic-bezier(.3,1.6,.5,1)}
+#dots button:nth-last-child(-n+4)::after{left:auto;right:4px;border-left-width:1px;border-right-width:3px}
+#dots button.found::after{content:attr(data-tip) "  \2713"}
+#dots button:is(:hover,:focus-visible)::after{opacity:1;translate:0 0;color:inherit}
+#dots button:is(:hover,:focus-visible)::after{color:var(--hi);border-color:currentColor}
+#dots button.me:is(:hover,:focus-visible)::after{border-color:var(--me)}#dots button:not(.me):is(:hover,:focus-visible)::after{border-color:var(--accent)}#dots button:hover::before{background:var(--hi)}
 #mute{margin-left:auto}#hud .btn{padding:.45rem 1rem}
 #tip{position:fixed;left:50%;bottom:1.75rem;translate:-50%;padding:.55rem 1.1rem;background:rgb(5 6 9/.88);color:var(--hi);opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;width:max-content;max-width:90vw}
 #tip.on{opacity:1}#tip.bad{color:var(--err)}
@@ -446,7 +455,7 @@ function openCard(k){
     el('div',{className:'go'},p&&demo(k),p&&code(k),next?btn('Next light',()=>goTo(next)):btn('Finish the run',closeCard),next&&btn('Close',closeCard,'btn quiet')));
   $('#card').inert=false;$('#card').scrollTop=0;document.body.classList.add('carded');$('#card h2').focus({preventScroll:true});
 }
-const dotsUI=KEYS.map(k=>{const b=el('button',{className:k in STORY?'me':'',title:nameOf(k),onclick:()=>goTo(k)});b.setAttribute('aria-label','Run to '+nameOf(k));$('#dots').append(b);return b});
+const dotsUI=KEYS.map(k=>{const b=el('button',{className:k in STORY?'me':'',onclick:()=>goTo(k)});b.dataset.tip=nameOf(k);b.setAttribute('aria-label','Run to '+nameOf(k));$('#dots').append(b);return b});
 showCount();
 $('#play').onclick=()=>{play();tip(how)};
 const muteUI=()=>{$('#mute').textContent=Sound.muted?'Unmute':'Mute'};muteUI();$('#mute').onclick=()=>{Sound.toggle();muteUI()};
