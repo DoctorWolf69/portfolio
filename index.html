@@ -175,12 +175,25 @@ button#where{text-align:left;cursor:pointer}button#where:hover b{color:var(--fir
 @keyframes live{70%{box-shadow:0 0 0 8px rgb(125 255 176/0)}100%{box-shadow:0 0 0 0 rgb(125 255 176/0)}}
 #doc .status{white-space:nowrap;font-size:.85rem}@media(max-width:420px){#doc .status{white-space:normal}}
 @media(max-width:560px) and (max-height:700px){#intro p:last-of-type{display:none}#intro .status{margin-top:.3rem!important;font-size:.8rem}} /* small phones: the how-to shows as a tip when the run starts */
+.tz{color:var(--dim);font-size:.85rem;margin:.1rem 0 .4rem!important}
+.cubes{display:flex;align-items:center;gap:.45rem;margin-top:1rem;color:var(--dim);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em}.cubes span{margin-right:.3rem}
+.cubes button{position:relative;width:1.6rem;height:1.6rem;background:var(--c);border:2px solid transparent;box-shadow:inset 0 -4px 0 rgb(0 0 0/.25),0 0 12px -2px var(--c);transition:translate .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.cubes button:hover{translate:0 -3px}.cubes button.on{border-color:var(--hi);box-shadow:inset 0 -4px 0 rgb(0 0 0/.25),0 0 18px var(--c)}
+.cubes button.locked{background:#1a1f2a;box-shadow:inset 0 0 0 1px #2a3140}.cubes button.locked::before{content:"";position:absolute;inset:30% 30% 22%;border:2px solid #4a5362;border-top-width:3px}
+.cubes button::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;translate:-50% 4px;padding:.35rem .6rem;white-space:nowrap;pointer-events:none;font:600 .78rem/1.2 Anybody,sans-serif;letter-spacing:0;text-transform:none;color:var(--hi);background:rgb(5 6 9/.95);border:1px solid var(--c);border-left-width:3px;opacity:0;transition:opacity .15s,translate .2s;z-index:2}
+.cubes button.locked::after{border-color:#3a4252}.cubes button:is(:hover,:focus-visible)::after{opacity:1;translate:-50% 0}
+.burn{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .7rem}.burn span{color:var(--dim);font-size:.9rem}
+.burn input{background:rgb(255 255 255/.04);border:1px solid #2a3140;border-bottom:2px solid var(--fire);color:var(--hi);font:600 1rem Anybody,sans-serif;padding:.45rem .7rem;width:11rem}.burn input:focus{outline:none;background:rgb(255 122 43/.08)}
+.burn .btn{padding:.45rem .9rem}
+#award em{font-style:normal;font-size:.78rem;font-weight:700;color:var(--c);margin-top:.15rem}
+@media(max-width:560px) and (max-height:700px){#intro .tz,#intro .cubes{display:none}}
+@media(max-width:560px){.burn{flex-wrap:nowrap}.burn span{display:none}.burn input{flex:1;width:auto;min-width:0}.ended .trophies.mini li:not(.got){display:none}#intro .go{flex-wrap:wrap}#tour{order:3;flex-basis:100%}}
 /* tour: a bar on the card counts down to the next stop */
 #tour span{color:var(--dim);font-weight:500}
 #card.timer::before{content:"";position:absolute;top:4.6rem;left:var(--pad);height:3px;background:var(--fire);box-shadow:0 0 10px var(--fire);animation:countdown var(--tour) linear both}
 @keyframes countdown{from{width:calc(100% - 2*var(--pad))}to{width:0}}
 /* ghost splits next to the clock */
-#split{font-weight:750;font-variant-numeric:tabular-nums;color:#ff6b6b;opacity:0;translate:0 -4px;transition:opacity .2s,translate .3s}#split.on{opacity:1;translate:0}#split.ahead{color:#7dffb0}
+#split{position:absolute;top:calc(100% + .3rem);left:var(--pad);padding:.2rem .55rem;background:rgb(5 6 9/.85);font-weight:750;font-variant-numeric:tabular-nums;color:#ff6b6b;opacity:0;translate:0 -4px;transition:opacity .2s,translate .3s}#split.on{opacity:1;translate:0}#split.ahead{color:#7dffb0}
 @media(max-width:560px){#best{display:none}#tour span{display:none}.trophies{grid-template-columns:1fr 1fr}}
 /* the way out */
 #doc:has(.way){padding-bottom:1.5rem}
@@ -240,7 +253,7 @@ const [THREE,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass}]=await
 
 // ---- maze ----
 const TICK=115,BURN=22,ASH=260;                 // ms per step; steps burning; steps as ash
-const pace=()=>found.size<4?5:found.size<8?4:3; // steps per spread: the fire speeds up as you find more
+const pace=()=>found.size<GOAL*.3?5:found.size<GOAL*.6?4:3; // steps per spread: the fire speeds up as you find more
 const C=65,R=41,N=C*R,LET=2;
 const nameOf=k=>get(k).t;
 const px=i=>i%C-(C-1)/2,pz=i=>(i/C|0)-(R-1)/2;
@@ -248,7 +261,7 @@ const wall=new Uint8Array(N),st=new Uint8Array(N),age=new Uint16Array(N),safe=ne
 let heat=new Float32Array(N);
 const xy=i=>[i%C,i/C|0],near=i=>{const x=i%C,o=[];if(x)o.push(i-1);if(x<C-1)o.push(i+1);if(i>=C)o.push(i-C);if(i<N-C)o.push(i+C);return o};
 for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(!x||!y||x===C-1||y===R-1)wall[y*C+x]=1;
-let ghostRun=null;try{ghostRun=JSON.parse(localStorage.mazeGhost||'null')}catch{}
+let ghostRun=null;try{ghostRun=JSON.parse(localStorage[LS('mazeGhost')]||'null')}catch{}
 const seed=ghostRun?.seed??(Math.random()*2**32>>>0);let sd=seed;const rand=()=>{sd=sd+0x6D2B79F5>>>0;let t=sd;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/2**32}; // mulberry32: same seed, same maze
 for(let y=2;y<R-1;y+=2)for(let x=2;x<C-1;x+=2){const i=y*C+x;wall[i]=1;if(rand()<.85){const n=near(i);wall[n[rand()*4|0]]=1}}
 const ox=(C-58)>>1,oy=(R-14)>>1;                 // the name, with a clear lane around it
@@ -325,7 +338,8 @@ function plan(goal){
 function tick(){
   steps++;burning=0;prev=me;if(playing&&!card&&trail.at(-1)?.[1]!==me)trail.push([Math.round(time*10),me]);
   const lured=(i,n)=>!decoy||Math.hypot(px(n)-px(decoy.i),pz(n)-pz(decoy.i))<Math.hypot(px(i)-px(decoy.i),pz(i)-pz(decoy.i));
-  if(!wave&&!frozen&&steps%pace()===0){const nx=[];for(let i=0;i<N;i++)if(st[i]===1)for(const n of near(i))if(!wall[n]&&!safe[n]&&!st[n]&&lured(i,n)&&Math.random()<.8)nx.push(n);for(const n of nx)if(!st[n]){st[n]=1;age[n]=0}}
+  if(nameT){if(--nameT===0)sinkName(false);else for(const i of nameCells)if(st[i]===1)age[i]=Math.min(age[i],5)}
+  if(!wave&&!frozen&&!nameT&&steps%pace()===0){const nx=[];for(let i=0;i<N;i++)if(st[i]===1)for(const n of near(i))if(!wall[n]&&!safe[n]&&!st[n]&&lured(i,n)&&Math.random()<.8)nx.push(n);for(const n of nx)if(!st[n]){st[n]=1;age[n]=0}}
   for(let i=0;i<N;i++)if(st[i]){age[i]++;if(st[i]===1){burning++;if(age[i]>BURN){st[i]=wave?0:2;age[i]=0}}else if(age[i]>ASH)st[i]=0}
   const h=new Float32Array(N);for(let i=0;i<N;i++){const n=near(i);let s=0;for(const k of n)s+=heat[k];h[i]=st[i]===1?1:(heat[i]*.4+s/n.length*.6)*.93}heat=h;
   if(playing){
@@ -350,9 +364,9 @@ function caught(){
   tip('The fire caught you. 5 seconds added.',true);
 }
 function mark(k){
-  if(found.has(k))return;found.add(k);splits[k]=time;const g=ghostRun?.splits?.[k];if(g!=null&&!tourOn){const d=time-g,e=$('#split');e.textContent=(d<0?'−':'+')+clock(Math.abs(d));e.className=d<0?'on ahead':'on';clearTimeout(e.t);e.t=setTimeout(()=>e.className='',2600)}Sound.found(found.size);const j=KEYS.indexOf(k);labels[j].classList.add('found');dotsUI[j].classList.add('found');showCount();
-  warn=found.size===4?'The fire is getting faster.':found.size===8?'The fire is at full speed. Four lights left.':warn;
-  if(found.size===KEYS.length){score.escaped++;allDone=true}
+  if(found.has(k))return;found.add(k);splits[k]=time;const g=ghostRun?.splits?.[k];if(g!=null&&!tourOn){const d=time-g,e=$('#split');e.textContent=(d<0?'−':'+')+clock(Math.abs(d));e.className=d<0?'on ahead':'on';clearTimeout(e.t);e.t=setTimeout(()=>{e.className='';setTimeout(()=>e.textContent='',300)},2600)}Sound.found(found.size);const j=KEYS.indexOf(k);labels[j].classList.add('found');dotsUI[j].classList.add('found');showCount();
+  warn=found.size===Math.round(GOAL*.3)?'The fire is getting faster.':found.size===Math.round(GOAL*.6)?`The fire is at full speed. ${GOAL-found.size} lights left.`:warn;
+  if(found.size>=GOAL&&!allDone){score.escaped++;allDone=true}
 }
 let allDone=false;
 function arrive(k){home=me;mark(k);if(target>=0&&!allDone){tip('Found: '+nameOf(k));return} // just passing through
@@ -380,7 +394,13 @@ const E=420,ep=new Float32Array(E*3).fill(-5000),ev=Array.from({length:E},()=>({
 const EMBER=new THREE.Color(5,1.7,.4),EMBER_BLUE=new THREE.Color(.6,2.4,5),embers=new THREE.Points(eg,new THREE.PointsMaterial({color:EMBER.clone(),size:.11,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));embers.frustumCulled=false;scene.add(embers);
 const hero=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,2.4,2.8)}));scene.add(hero);
 const ghost=new THREE.Mesh(hero.geometry,new THREE.MeshBasicMaterial({color:new THREE.Color(.6,.75,2.4),transparent:true,opacity:.45,depthWrite:false}));ghost.visible=false;scene.add(ghost);
-let trail=[],splits={},gi=0; // this run's moves, and the light times, to race next time
+let trail=[],splits={},gi=0;
+const cubeColor=new THREE.Color();
+function setCube(id){const c=CUBES.find(c=>c[0]===id&&(!c[2]||earned().includes(c[2])))||CUBES[0];try{localStorage.mazeCube=c[0]}catch{}cubeColor.setRGB(...c[3]);lamp.color.set(c[4]);
+  document.querySelectorAll('.cubes button').forEach(b=>b.classList.toggle('on',b.dataset.id===c[0]))}
+function cubePicker(){const have=earned();return el('div',{className:'cubes'},el('span',{textContent:'Your cube'}),...CUBES.map(([id,n,badge,,css])=>{const B=badge&&BADGES.find(b=>b[0]===badge),locked=B&&!have.includes(badge);
+  const b=el('button',{className:locked?'locked':'','aria-label':locked?`${n} cube, locked`:`${n} cube`,onclick:e=>{e.stopPropagation();if(locked)tip(`${n} cube: earn "${B[1]}" to unlock it. ${B[2]}.`);else{setCube(id);tip(`${n} cube selected.`)}}});
+  b.dataset.id=id;b.dataset.tip=locked?`${n} · locked: ${B[2].toLowerCase()}`:n;b.style.setProperty('--c',css);return b}))} // this run's moves, and the light times, to race next time
 const lamp=new THREE.PointLight(0xdcdcff,14,9,1.6);scene.add(lamp);
 const bait=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),new THREE.MeshBasicMaterial({color:new THREE.Color(1.4,1.6,2)}));bait.visible=false;scene.add(bait);
 const train=new THREE.Group();{const part=(w,h,d,c,x,y,z=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);train.add(m)},glass=new THREE.Color(.6,1.5,2.4),orange=new THREE.Color(2.2,.7,.15);
@@ -451,7 +471,7 @@ function frame(now){
   embers.material.color.copy(blue?EMBER_BLUE:EMBER);
   bait.visible=!!decoy;if(decoy){bait.position.set(px(decoy.prev)+(px(decoy.i)-px(decoy.prev))*f,.38+.12*Math.abs(Math.sin(now*.012)),pz(decoy.prev)+(pz(decoy.i)-pz(decoy.prev))*f);bait.rotation.y=now*.004}
   train.visible=!!rail;if(rail){rail.x+=dt*22;train.position.set(rail.x,0,rail.z);for(let i=0;i<N;i++)if(st[i]===1&&Math.abs(pz(i)-rail.z)<2.6&&px(i)<rail.x+3&&px(i)>rail.x-18){st[i]=2;age[i]=0;flare[i]=.6}if(rail.x>hero.position.x+46)rail=null}
-  hero.material.color.copy(shield&&(shield>18||shield%4>1)?GREEN:dash?DASH:WHITE);lamp.color.set(opening?0xff8a3c:shield?0x7dffb0:0xdcdcff);
+  hero.material.color.copy(shield&&(shield>18||shield%4>1)?GREEN:dash?DASH:cubeColor);lamp.color.set(opening?0xff8a3c:shield?0x7dffb0:0xdcdcff);
   for(const it of loot){const near=it.i>=0&&(it.p?playing||ended:playing&&Math.hypot(px(it.i)-hero.position.x,pz(it.i)-hero.position.z)<6.5);it.m.visible=near;if(near){it.m.position.set(px(it.i),.6+.15*Math.sin(now*.004+it.i),pz(it.i));it.m.rotation.set(now*.0012,now*.002,0)}}
   shot(now,dt);
   for(const it of loot)if(it.b){P.copy(it.m.position).setY(1.4).project(cam);const x=(P.x+1)/2*W,y=(1-P.y)/2*H,on=playing&&!card&&it.i>=0&&P.z<1&&x>10&&x<W-10&&y>90&&y<H;it.b.style.visibility=on?'visible':'hidden';if(on)it.b.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-100%)`}
@@ -464,6 +484,15 @@ function frame(now){
 }
 
 // ---- controls ----
+// their name in fire: burns in the open space above FARAZ for a few seconds, walls under it sink so it reads
+let nameT=0,nameCells=[];
+function burnForm(){const i=el('input',{placeholder:'Your first name',maxLength:10,autocomplete:'given-name','aria-label':'Your first name'});
+  return el('form',{className:'burn',onsubmit:e=>{e.preventDefault();burnName(i.value);i.blur()}},el('span',{textContent:'Put your name in the fire'}),i,el('button',{className:'btn',textContent:'Burn it in'}))}
+function burnName(raw){const s=raw.toUpperCase().replace(/[^A-Z04 ]/g,'').trim().slice(0,10);if(!s)return;track('burn-name');
+  sinkName(false);nameCells=[];const x0=(C-s.length*6+1)>>1,y0=3;
+  [...s].forEach((ch,k)=>FONT[ch]?.split(',').forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1'){const i=(y0+y)*C+x0+k*6+x;nameCells.push(i);st[i]=1;age[i]=0;flare[i]=1}})));
+  sinkName(true);nameT=60;Sound.secret();tip(`GG, ${raw.trim().slice(0,20)}.`)}
+function sinkName(down){for(const i of nameCells)if(wall[i]===1){const j=walls.indexOf(i);if(j>=0)blocks.setMatrixAt(j,M.compose(V(px(i),0,pz(i)),Q,V(1,down?.04:.8,1)))}blocks.instanceMatrix.needsUpdate=true}
 // the win: a burst of embers and blocks over the end screen
 function celebrate(){if(still)return;const c=el('canvas',{className:'confetti'}),g=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,C=['#ff7a2b','#ffd08a','#ffffff','#8a94ff','#ff4d1a'];document.body.append(c);
   const P=Array.from({length:W<=760?130:260},(_,i)=>{const side=i%2,v=(.75+Math.random()*.6)*Math.min(h,w)*.036;return{x:side?w*.08:w*.92,y:h*.95,vx:(side?1:-1)*v*(.1+Math.random()*.45),vy:-v,s:4+Math.random()*9,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:C[i%C.length]}});
@@ -471,31 +500,32 @@ function celebrate(){if(still)return;const c=el('canvas',{className:'confetti'})
     for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.globalAlpha=Math.min(1,(1-k)*2);g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s);g.restore()}requestAnimationFrame(f)})(t0)}
 function countUp(e,to,fmt){if(still){e.textContent=fmt(to);return}const t0=performance.now()+1900;(function f(t){const k=Math.max(0,Math.min(1,(t-t0)/1100));e.textContent=fmt(to*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)})(performance.now())}
 let tipT;function tip(t,bad){const e=$('#tip');e.textContent=t;e.className='on'+(bad?' bad':'');clearTimeout(tipT);tipT=setTimeout(()=>e.className='',Math.max(4200,t.length*65))}
-function showCount(){$('#count').replaceChildren(`${found.size} of ${KEYS.length}`,el('span',{textContent:' found'}))}
+function showCount(){$('#count').replaceChildren(`${Math.min(found.size,GOAL)} of ${GOAL}`,el('span',{textContent:' found'}))}
 const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
 const play=()=>{Sound.start();endOpening();if(ended)again();document.body.classList.add('playing');showPage(false);if(!playing){playing=true;quiet=0;ignite();ignite()}};
-const how=(matchMedia('(pointer:coarse)').matches?'Tap anywhere in the maze and your cube runs there.':'Click anywhere in the maze and your cube runs there, or use the arrow keys.')+` Find all ${KEYS.length} lights. Green cubes help you against the fire.`;
+const how=(matchMedia('(pointer:coarse)').matches?'Tap anywhere in the maze and your cube runs there.':'Click anywhere in the maze and your cube runs there, or use the arrow keys.')+(PHONE?` Phone run: find any ${GOAL} of the ${KEYS.length} lights.`:` Find all ${KEYS.length} lights.`)+` Green cubes help you against the fire.`;
 function goTo(k){play();closeCard();held=null;const i=spots[KEYS.indexOf(k)];if(me===i)arrive(k);else target=i}
 function nearest(){let b='',bd=1e9;const[mx,my]=xy(me);KEYS.forEach((k,j)=>{const[x,y]=xy(spots[j]),d=Math.hypot(x-mx,y-my);if(!found.has(k)&&d<bd){bd=d;b=k}});return b}
 function closeCard(){if(!card)return;card='';document.body.classList.remove('carded');$('#card').inert=true;
   if(allDone)finish();else if(warn){tip(warn,true);warn='';ignite();ignite()}}
 function finish(){
-  const fresh=[['escape',1],['clean',!score.caught],['fast',time<120],['secrets',secrets.size>=SECRETS]].filter(([id,ok])=>ok&&award(id,true)).map(([id])=>id);
-  let best=0;try{best=+localStorage.mazeBest||0;if(!best||time<best)localStorage.mazeBest=time;localStorage.mazeLast=JSON.stringify({time,secrets:secrets.size,of:SECRETS})}catch{}
-  if(!best||time<best)try{localStorage.mazeGhost=JSON.stringify({seed,trail,splits});ghostRun={seed,trail,splits}}catch{}
+  const fresh=[['escape',1],['clean',!score.caught],['fast',time<(PHONE?75:120)],['secrets',secrets.size>=SECRETS]].filter(([id,ok])=>ok&&award(id,true)).map(([id])=>id);
+  let best=0;try{best=+localStorage[LS('mazeBest')]||0;if(!best||time<best)localStorage[LS('mazeBest')]=time;localStorage[LS('mazeLast')]=JSON.stringify({time,secrets:secrets.size,of:SECRETS})}catch{}
+  if(!best||time<best)try{localStorage[LS('mazeGhost')]=JSON.stringify({seed,trail,splits});ghostRun={seed,trail,splits}}catch{}
   Sound.end();ended=true;allDone=playing=lit=false;target=-1;path=[];held=null;warn='';wave={i:me,r:0,done:new Uint8Array(N)};
   const c=score.caught,b=(t,f)=>el('button',{className:'btn',textContent:t,onclick:f});
   $('#end').replaceChildren(
-    el('h2',{textContent:'You found everything.',tabIndex:-1}),
+    el('h2',{textContent:PHONE?'You made it out.':'You found everything.',tabIndex:-1}),
     el('div',{className:'stats'},...[['Time',time,clock],['Secrets',secrets.size,v=>`${Math.round(v)}/${SECRETS}`],['Caught by fire',c,v=>String(Math.round(v))]].map(([n,v,f])=>{const b=el('b');countUp(b,v,f);return el('div',{},b,el('span',{textContent:n}))}),
-      el('div',{className:'flag',textContent:!best||time<best?'New best time':`Best ${clock(best)}`})),
+      el('div',{className:'flag',textContent:(PHONE?'Phone run · ':'')+(!best||time<best?'New best time':`Best ${clock(best)}`)})),
     badgeRow(true,fresh),
-    el('p',{textContent:"That's all my projects and my story so far. If you have a role or a project in mind, I'd love to hear about it."}),links(),
+    burnForm(),
+    el('p',{textContent:PHONE?`That was the phone run. Everything else is on one page. If you have a role or a project in mind, I'd love to hear about it.`:"That's all my projects and my story so far. If you have a role or a project in mind, I'd love to hear about it."}),links(),
     el('div',{className:'go'},anchor('Email me','mailto:'+MAIL,'btn'),b('Run it again',()=>{play();tip(how)}),b('See it all on one page',()=>showPage(true))));
   $('#end').inert=false;document.body.classList.add('ended');setTimeout(()=>{if(!ended)return;celebrate();setTimeout(()=>ended&&celebrate(),650);fresh.forEach((_,i)=>setTimeout(()=>ended&&Sound.found(Math.min(9,i*2+3)),700+i*350))},1700);setTimeout(()=>ended&&$('#end h2').focus({preventScroll:true}),1800);
 }
 function again(){
-  trail=[];splits={};gi=0;
+  trail=[];splits={};gi=0;if(nameT){nameT=0;sinkName(false)}
   ended=allDone=false;lit=true;wave=null;frozen=shield=0;dash=false;soft=softFor=-1;decoy=rail=null;
   for(const i of broken.splice(0)){wall[i]=1;blocks.setMatrixAt(walls.indexOf(i),M.compose(V(px(i),0,pz(i)),Q,V(1,.8,1)))}blocks.instanceMatrix.needsUpdate=true;time=score.caught=0;me=prev=home=start;found.clear();lume.fill(1);st.fill(0);
   for(const b of[...labels,...dotsUI])b.classList.remove('found');showCount();$('#time').textContent='0:00';
@@ -503,7 +533,7 @@ function again(){
 }
 function openCard(k){
   track('open-'+k);
-  card=k;held=null;$('#tip').className='';const p=PROJECTS[k],next=nearest(),btn=(t,f,c='btn')=>el('button',{textContent:t,className:c,onclick:f});
+  card=k;held=null;$('#tip').className='';const p=PROJECTS[k],next=allDone?'':nearest(),btn=(t,f,c='btn')=>el('button',{textContent:t,className:c,onclick:f});
   $('#card').replaceChildren(
     el('div',{},el('h2',{textContent:nameOf(k),tabIndex:-1}),el('p',{className:'lead',textContent:get(k).s})),
     p?el('div',{className:'work'},el('div',{},facts(k),el('p',{className:'when',textContent:'Built with '+p.k})),art(k)):k==='skills'?badges():items(k),
@@ -514,7 +544,7 @@ function openCard(k){
 const dotsUI=KEYS.map(k=>{const b=el('button',{className:k in STORY?'me':'',onclick:()=>goTo(k)});b.dataset.tip=nameOf(k);b.setAttribute('aria-label','Run to '+nameOf(k));$('#dots').append(b);return b});
 showCount();
 $('#play').onclick=()=>{play();track('play');tip(ghostRun?.trail?.length?`${how} The blue ghost is your best run. Race it.`:how)};
-$('#intro h1').after(statusTag());
+$('#intro h1').after(statusTag(),tzLine());$('#intro .go').after(cubePicker());setCube(localStorage.mazeCube);
 // the highlights tour: the cube runs to three projects and ends on how to reach me; any real input hands control back
 const TOUR=['attendance','malguard','voice','about'];let tourOn=false,tourAt=0,tourT=0;
 $('#tour').onclick=()=>{track('tour');play();tourOn=true;tourAt=0;lit=false;for(let i=0;i<N;i++)if(st[i]===1)st[i]=2;tip('The highlights tour. The fire rests. Click or press any key to take over.');document.body.classList.add('touring');setTimeout(tourStep,600)};

@@ -72,7 +72,7 @@ function makeHead(){
 const PILE=[[0,['Python','JavaScript','SQL']],[.8,['FastAPI','React','Flask']],[-.1,['TensorFlow','OpenCV','MediaPipe']],[3.1,['Supabase','n8n']]],pile={over:'',t0:0,hit:[],tap:{}};
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); // brand colour, darkened enough for white text
 // the way out, at the bottom of the page: the fire follows your scroll and the cube runs ahead of it
-const FONT={'4':'10001,10001,10001,11111,00001,00001,00001','0':'01110,10001,10011,10101,11001,10001,01110',F:'11111,10000,10000,11110,10000,10000,10000',A:'01110,10001,10001,11111,10001,10001,10001',R:'11110,10001,10001,11110,10100,10010,10001',Z:'11111,00001,00010,00100,01000,10000,11111'};
+const FONT={A:'01110,10001,10001,11111,10001,10001,10001',B:'11110,10001,10001,11110,10001,10001,11110',C:'01111,10000,10000,10000,10000,10000,01111',D:'11110,10001,10001,10001,10001,10001,11110',E:'11111,10000,10000,11110,10000,10000,11111',G:'01111,10000,10000,10011,10001,10001,01111',H:'10001,10001,10001,11111,10001,10001,10001',I:'11111,00100,00100,00100,00100,00100,11111',J:'00111,00010,00010,00010,00010,10010,01100',K:'10001,10010,10100,11000,10100,10010,10001',L:'10000,10000,10000,10000,10000,10000,11111',M:'10001,11011,10101,10101,10001,10001,10001',N:'10001,11001,10101,10011,10001,10001,10001',O:'01110,10001,10001,10001,10001,10001,01110',P:'11110,10001,10001,11110,10000,10000,10000',Q:'01110,10001,10001,10001,10101,10010,01101',S:'01111,10000,10000,01110,00001,00001,11110',T:'11111,00100,00100,00100,00100,00100,00100',U:'10001,10001,10001,10001,10001,10001,01110',V:'10001,10001,10001,10001,10001,01010,00100',W:'10001,10001,10001,10101,10101,10101,01010',X:'10001,10001,01010,00100,01010,10001,10001',Y:'10001,10001,01010,00100,00100,00100,00100','4':'10001,10001,10001,11111,00001,00001,00001','0':'01110,10001,10011,10101,11001,10001,01110',F:'11111,10000,10000,11110,10000,10000,10000',A:'01110,10001,10001,11111,10001,10001,10001',R:'11110,10001,10001,11110,10100,10010,10001',Z:'11111,00001,00010,00100,01000,10000,11111'};
 const spell=word=>{const L=[...word].flatMap((ch,k)=>FONT[ch].split(',').flatMap((row,y)=>[...row].flatMap((v,x)=>v==='1'?[{k,x:k*6+x,z:6-y}]:[]))).sort((a,b)=>b.x-a.x||a.z-b.z);return{L,solid:new Set(L.map(b=>b.x+','+b.z)),E:word.length*6}};
 const wayOut={word:'FARAZ',rate:5,p:0,to:1,flare:[0,0,0,0,0],last:0,at:null};
 const blend=(a,b,k)=>`rgb(${a.map((v,i)=>v+(b[i]-v)*k|0)})`;
@@ -309,8 +309,12 @@ const badgeRow=(mini,fresh=[])=>{const have=earned();return el('ul',{className:m
 let awardT,awardQ=[];function award(id,quiet){const have=earned();if(have.includes(id))return false;try{localStorage.mazeBadges=JSON.stringify([...have,id])}catch{}track('badge-'+id);if(!quiet){awardQ.push([...BADGES.find(b=>b[0]===id),have.length+1]);if(awardQ.length===1)showAward()}return true}
 function showAward(){const b=awardQ[0];if(!b)return;let e=$('#award');if(!e){e=el('div',{id:'award',role:'status'});document.body.append(e)}const n=BADGES.length;window.Sound?.secret();
   e.replaceChildren(el('div',{className:'medal'},badgeIcon(b[0]),...Array.from({length:10},(_,i)=>{const s=el('i');s.style.cssText=`--a:${i*36+rnd(i)*20}deg;--d:${3+rnd(i+5)*2.5}rem`;return s})),
-    el('div',{className:'txt'},el('small',{textContent:`Achievement unlocked · ${b[3]} of ${n}`}),el('b',{textContent:b[1]}),el('span',{textContent:b[2]}),el('div',{className:'bar'},el('i',{style:`--from:${(b[3]-1)/n};--to:${b[3]/n}`}))));
+    el('div',{className:'txt'},el('small',{textContent:`Achievement unlocked · ${b[3]} of ${n}`}),el('b',{textContent:b[1]}),el('span',{textContent:b[2]}),cubeOf(b[0])&&el('em',{textContent:`New cube unlocked: ${cubeOf(b[0])[1]}`,style:`--c:${cubeOf(b[0])[4]}`}),el('div',{className:'bar'},el('i',{style:`--from:${(b[3]-1)/n};--to:${b[3]/n}`}))));
   e.className='';void e.offsetWidth;e.className='on';clearTimeout(awardT);awardT=setTimeout(()=>{e.className='off';setTimeout(()=>{awardQ.shift();showAward()},500)},3600)}
+
+// cube styles: classic is free, the rest come with achievements. [id, name, badge that unlocks it, colour in the maze (bright for the glow), colour on the page]
+const CUBES=[['classic','Classic',null,[2.2,2.4,2.8],'#e8ecf5'],['ember','Ember','clean',[1.7,.3,.02],'#ff7a2b'],['frost','Frost','fast',[.1,.5,2.3],'#6fb8ff'],['neon','Neon','hacker',[1.3,.1,2.2],'#c77dff'],['gold','Gold','secrets',[1.8,1.05,.03],'#ffd34d']];
+const cubeOf=badge=>CUBES.find(c=>c[2]===badge);
 
 // visitor stats with GoatCounter (no cookies). Paste the site code from goatcounter.com here to switch them on.
 const STATS_CODE='';
@@ -319,8 +323,15 @@ if(STATS_CODE){const s=document.createElement('script');s.async=true;s.dataset.g
   const from=new URLSearchParams(location.search).get('from');if(from)s.onload=()=>setTimeout(()=>track('from-'+from.slice(0,40)),500)}
 
 // open to work: shown under the name on the start screen and the page
+// phones get a shorter run: 7 lights instead of all 13, timed and saved separately
+const PHONE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=760,GOAL=PHONE?7:KEYS.length,LS=k=>PHONE?k+'Phone':k;
 const STATUS='Open to summer 2027 internships · May to July';
 const statusTag=()=>el('p',{className:'status'},el('i'),STATUS);
+// their time and mine, from their device's clock; updates every 30 seconds
+function tzLine(){const p=el('p',{className:'tz'}),fmt=z=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',...(z&&{timeZone:z})}),here=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+  const set=()=>{const h=+new Date().toLocaleString('en-US',{hour:'numeric',hour12:false,timeZone:'Asia/Kolkata'})%24,late=h<5?" I'm probably still up coding.":'';
+    p.textContent=/Kolkata|Calcutta/.test(here)?`It's ${fmt('Asia/Kolkata')} for both of us in India.${late}`:`It's ${fmt()} for you and ${fmt('Asia/Kolkata')} for me in Delhi.${late}`};
+  set();setInterval(set,30000);return p}
 
 // the hidden terminal: press ~ (or tap the name on the page five times)
 const TERM={
@@ -355,14 +366,14 @@ function term(on){let t=$('#term');
 addEventListener('keydown',e=>{if((e.key==='`'||e.key==='~')&&!e.target.closest?.('input,textarea')){e.preventDefault();e.stopImmediatePropagation();term()}else if(e.key==='Escape'&&$('#term')?.classList.contains('on')){e.stopImmediatePropagation();term(false)}},true);
 
 function lastRun(){
-  const box=$('.run');if(!box)return;let last,best=0;try{last=JSON.parse(localStorage.mazeLast||'null');best=+localStorage.mazeBest||0}catch{}
+  const box=$('.run');if(!box)return;let last,best=0;try{last=JSON.parse(localStorage[LS('mazeLast')]||'null');best=+localStorage[LS('mazeBest')]||0}catch{}
   const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
   $('#best').textContent=best?`Your best ${clock(best)}`:'';$('#back').textContent=best?'Beat it':'Play the maze';
   box.replaceChildren(badgeRow(),el('p',{textContent:last?`Your last escape took ${clock(last.time)}, with ${last.secrets} of ${last.of} secrets found.${best?` Your best time is ${clock(best)}.`:''}`:"You haven't escaped the maze yet. The cube made it out, can you?"}),el('button',{className:'btn',textContent:last?'Beat it':'Try it',onclick:()=>$('#back').click()}))}
 function buildPage(){
   const sec=(title,...c)=>el('section',{},el('h2',{textContent:title}),...c);
   $('#doc').append(
-    el('div',{className:'hello'},el('div',{},(()=>{const h=ignited('Syed Faraz Ahmad');let n=0,t;h.addEventListener('click',()=>{clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n===5){n=0;term(true)}});return h})(),statusTag(),el('p',{textContent:STORY.about.items[0].p.replace("I'm studying","I'm a computer science student")}),links()),pileUp()),
+    el('div',{className:'hello'},el('div',{},(()=>{const h=ignited('Syed Faraz Ahmad');let n=0,t;h.addEventListener('click',()=>{clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n===5){n=0;term(true)}});return h})(),statusTag(),tzLine(),el('p',{textContent:STORY.about.items[0].p.replace("I'm studying","I'm a computer science student")}),links()),pileUp()),
     sec('Projects',el('p',{className:'lead',textContent:"Nine things I've built, for clients, courses and myself. Scroll to go through them one by one."}),...WORK.map(k=>el('article',{},art(k),el('div',{},el('h3',{textContent:PROJECTS[k].t}),el('p',{className:'lead',textContent:PROJECTS[k].s}),facts(k),el('p',{className:'when',textContent:'Built with '+PROJECTS[k].k}),el('div',{className:'go'},demo(k),code(k)))))),
     ...['experience','education'].map(k=>sec(STORY[k].t,items(k))),
     sec('Skills',el('p',{className:'lead',textContent:STORY.skills.s}),badges()),
