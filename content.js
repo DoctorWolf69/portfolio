@@ -295,7 +295,14 @@ function wayOutArt(){const c=art('exit');c.onclick=e=>{const{u,x0,y0}=wayOut.at,
 const BADGES=[['escape','Escaped','Got out of the maze'],['clean','Fireproof','Escaped without the fire catching you'],['fast','Speedrun','Escaped in under 2 minutes'],
   ['secrets','Treasure hunter','Found all 8 secrets in one run'],['code','Arcade kid','Typed the cheat code'],['ticket','All aboard','Rode the golden train']];
 const earned=()=>{try{return JSON.parse(localStorage.mazeBadges||'[]')}catch{return[]}};
-const badgeRow=mini=>{const have=earned();return el('ul',{className:mini?'trophies mini':'trophies','aria-label':`Achievements, ${have.length} of ${BADGES.length}`},...BADGES.map(([id,n,d])=>el('li',{className:have.includes(id)?'got':'',title:d},el('b',{textContent:n}),!mini&&el('span',{textContent:have.includes(id)?d:'Locked: '+d.toLowerCase()}))))};
+// 8x8 pixel icons, drawn as blocks like the maze
+const ICON={escape:'XXXXX...|X...X...|X...X.X.|X.XXXXXX|X...X.X.|X...X...|X...X...|XXXXX...',clean:'XXXXXXXX|X......X|X..XX..X|X.XXXX.X|X..XX..X|.X....X.|..X..X..|...XX...',
+  fast:'....XXX.|...XXX..|..XXX...|.XXXXXX.|...XXX..|..XXX...|.XXX....|.X......',secrets:'.XXX....|X...X...|X...X...|.XXXXXXX|......X.|.....XX.|......X.|........',
+  code:'........|.XXXXXX.|XX.XXXXX|X...X.XX|XX.XXX.X|XXXXXXXX|XX....XX|........',ticket:'.XXXXXX.|XX....XX|XX....XX|XXXXXXXX|X.XXXX.X|XXXXXXXX|.X....X.|X......X'};
+const badgeIcon=id=>{const s=el('span',{className:'ico'});s.innerHTML=`<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${ICON[id].split('|').flatMap((r,y)=>[...r].map((v,x)=>v==='X'?`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`:'')).join('')}</svg>`;return s};
+const badgeRow=(mini,fresh=[])=>{const have=earned();return el('ul',{className:mini?'trophies mini':'trophies','aria-label':`Achievements, ${have.length} of ${BADGES.length}`},...BADGES.map(([id,n,d],i)=>{
+  const li=el('li',{className:(have.includes(id)?'got':'')+(fresh.includes(id)?' new':'')},badgeIcon(id),el('b',{textContent:n}),!mini&&el('span',{textContent:have.includes(id)?d:'Locked: '+d.toLowerCase()}));
+  li.dataset.tip=have.includes(id)?d:'Locked: '+d.toLowerCase();li.style.setProperty('--i',fresh.indexOf(id));return li}))};
 function lastRun(){
   const box=$('.run');if(!box)return;let last,best=0;try{last=JSON.parse(localStorage.mazeLast||'null');best=+localStorage.mazeBest||0}catch{}
   const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
