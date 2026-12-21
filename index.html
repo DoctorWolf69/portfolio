@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Syed Faraz Ahmad</title>
-<meta name="description" content="Syed Faraz Ahmad, computer science student at NIT Delhi. Find his projects inside a burning maze, or read them on one page.">
+<meta name="description" content="Faraz is a computer science student at NIT Delhi who builds full-stack apps, AI agents, trading tools and security projects. Explore them inside a burning maze, or read them on one page.">
+<meta property="og:title" content="Syed Faraz Ahmad"><meta property="og:description" content="Faraz is a computer science student at NIT Delhi who builds full-stack apps, AI agents, trading tools and security projects. Explore them inside a burning maze, or read them on one page."><meta property="og:image" content="https://farazs.com/opening.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
 <style>
@@ -34,8 +35,9 @@ ul{list-style:none;padding:0;display:grid;gap:.55rem}
 
 #intro,#card{position:fixed;inset:auto 0 0;padding:6rem var(--pad) clamp(1.5rem,3.5vw,2.75rem);transition:opacity .5s,visibility .5s,translate .6s cubic-bezier(.2,.8,.2,1)}
 #intro{background:linear-gradient(transparent,rgb(5 6 9/.9) 45%)}
-#intro h1{max-width:19ch}#intro p{margin:.9rem 0 1.5rem;max-width:50ch}
-.playing #intro,.page #intro,.page #hud,.page #card,.page #labels,.page #tip{opacity:0;visibility:hidden}
+#intro h1{max-width:19ch}#intro p{margin:.9rem 0;max-width:62ch}#intro .go{margin-top:1.4rem}
+.page :is(#intro,#hud,#card,#labels,#tip,#end,#danger){opacity:0!important;visibility:hidden!important}
+#labels{transition:none}.playing #intro{opacity:0;visibility:hidden}
 
 #card{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;max-height:78dvh;overflow-y:auto;background:linear-gradient(transparent,rgb(5 6 9/.88) 7rem,rgb(5 6 9/.96) 60%);opacity:0;visibility:hidden;translate:0 2.5rem}
 .carded #card{opacity:1;visibility:visible;translate:0}
@@ -50,7 +52,7 @@ ul{list-style:none;padding:0;display:grid;gap:.55rem}
 #dots button{width:26px;height:30px;display:grid;place-items:center;color:var(--accent)}#dots .me{color:var(--me)}
 #dots button::before{content:"";width:12px;height:12px;border:2px solid;transition:background .3s}
 #dots .found::before{background:currentColor}#dots button:hover::before{background:var(--hi)}
-#all{margin-left:auto}#hud .btn{padding:.45rem 1rem}
+#mute{margin-left:auto}#hud .btn{padding:.45rem 1rem}
 #tip{position:fixed;left:50%;bottom:1.75rem;translate:-50%;padding:.55rem 1.1rem;background:rgb(5 6 9/.88);color:var(--hi);opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;width:max-content;max-width:90vw}
 #tip.on{opacity:1}#tip.bad{color:var(--err)}
 #labels button{position:fixed;left:0;top:0;padding:.15rem .6rem;background:rgb(5 6 9/.8);color:var(--accent);font-weight:600;white-space:nowrap;visibility:hidden}
@@ -62,7 +64,7 @@ ul{list-style:none;padding:0;display:grid;gap:.55rem}
 #top .btn{padding:.55rem 1.1rem;background:var(--fire);border-color:var(--fire);color:#0b0600}#top .btn:hover{background:var(--hi);border-color:var(--hi)}
 #doc{max-width:74rem;margin:0 auto;padding:2rem var(--pad) 5rem;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(4rem,9vw,7rem)}
 .hello h1{font-size:clamp(2.4rem,7.6vw,6.6rem)}.hello p{font-size:1.3rem;line-height:1.45;max-width:46ch;margin:1.25rem 0}
-#doc section>h2{margin-bottom:2rem}#doc section>p{max-width:60ch;margin-top:.5rem}
+#doc section>h2{margin-bottom:1.2rem}#doc section>.items,#doc section>.links{margin-top:2rem}article .go .btn:first-child:not(:hover){background:none;border-color:#4a5362;color:var(--hi)}#doc section>p{max-width:60ch;margin-top:.5rem}
 article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.5rem clamp(2rem,5vw,4.5rem);align-items:center;padding:2.25rem 0;border-top:1px solid #232a37}
 article h3{font-size:1.7rem;font-weight:800;font-stretch:115%}article .lead{margin:.3rem 0 1rem}article .when{margin:1rem 0}article .art{height:15rem}
 @media(max-width:760px){
@@ -70,34 +72,72 @@ article h3{font-size:1.7rem;font-weight:800;font-stretch:115%}article .lead{marg
   #intro .btn{flex:1;text-align:center}#card{max-height:74dvh;gap:1.1rem;padding-top:5rem;padding-bottom:0}
   #card .go{position:sticky;bottom:0;background:var(--bg);margin-inline:calc(var(--pad)*-1);padding:.8rem var(--pad);gap:.5rem}#card .go .btn{padding:.65rem .8rem}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* scroll effects: content.js sets --p (0 to 1 as a thing arrives) and --q (0 to 1 as the next project covers it) */
+#page{overflow-x:hidden}
+#fuse{position:absolute;inset:auto 0 0;height:2px;background:#232a37}
+#fuse i{position:absolute;inset:0;background:linear-gradient(90deg,#5a1d06,var(--fire));transform-origin:0 0;scale:var(--y,0) 1}
+#fuse b{position:absolute;top:-3px;left:calc(100%*var(--y,0) - 4px);width:8px;height:8px;background:#ffe3b8;box-shadow:0 0 14px 5px var(--fire)}
+.hello h1 span{display:inline-block}
+.page .hello h1 i{font-style:normal;animation:catch 1s both;animation-delay:calc(var(--i)*45ms)}
+@keyframes catch{0%{color:#1b202b}35%{color:#ffd08a;text-shadow:0 0 30px var(--fire)}to{color:var(--hi);text-shadow:0 0 0 transparent}}
+#doc h2{font-stretch:calc(50% + 75%*var(--p,1));opacity:calc(.15 + .85*var(--p,1))}
+#doc .items>div{border-top:1px solid transparent;padding-top:1rem;position:relative;opacity:var(--p,1);translate:0 calc((1 - var(--p,1))*3.5rem)}
+#doc .items>div::before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--fire),#232a37 60%);transform-origin:0 0;scale:var(--p,1) 1}
+article{border-top:0;position:relative}
+article::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--fire) 30%,#ffd08a 50%,var(--fire) 70%,transparent);box-shadow:0 0 34px 5px rgb(255 122 43/.55);opacity:calc(1 - .88*var(--p,1))}
+article>*{opacity:var(--p,1)}
+#doc section:last-child h2{font-size:clamp(2.1rem,6.6vw,6rem)}#doc section:last-child .links{font-size:1.3rem}
+@media(min-width:761px) and (min-height:620px){                       /* projects stack: each one slides over the last */
+  article{position:sticky;top:3.9rem;min-height:calc(100dvh - 3.9rem);background:var(--bg);margin-inline:calc(50% - 50vw);padding-inline:max(var(--pad),calc(50vw - 37rem + var(--pad)))}
+  article>*{scale:calc(1 - .12*var(--q,0));opacity:calc(var(--p,1)*(1 - .85*var(--q,0)))}
+  article .art{translate:calc((1 - var(--p,1))*-5rem);height:min(56dvh,27rem)}article>div{translate:calc((1 - var(--p,1))*5rem)}
+  article h3{font-size:clamp(2rem,3.6vw,3.3rem)}
+}
+
+@media(max-width:760px){                                                /* phone top bar in two rows */
+  #dots button{width:21px}#mute{margin-left:auto}#time,#count{order:1}#all{order:2;margin-left:auto}#all span{display:none}#hud{padding-block:.9rem;column-gap:.9rem}
+}
+@media(min-width:761px) and (max-height:760px){#card{max-height:88dvh;padding-top:4rem;padding-bottom:1.25rem;gap:.9rem}#card h2{font-size:2.6rem}.work .art{height:11rem}}
+/* opening, danger, ending */
+.opening #intro,.ended #hud{opacity:0;visibility:hidden}
+#danger{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,transparent 45%,rgb(255 60 10/.5))}
+#time{color:var(--hi);font-weight:650;font-variant-numeric:tabular-nums;min-width:3.2em}
+#end{position:fixed;inset:auto 0 0;padding:7rem var(--pad) clamp(1.5rem,3.5vw,2.75rem);display:grid;gap:1.1rem;background:linear-gradient(transparent,rgb(5 6 9/.92) 45%);opacity:0;visibility:hidden;translate:0 2rem;transition:opacity .8s,visibility .8s,translate .8s cubic-bezier(.2,.8,.2,1)}
+.ended #end{opacity:1;visibility:visible;translate:0;transition-delay:1.7s}.page #end{opacity:0;visibility:hidden;transition-delay:0s}
+#end h2{font-size:clamp(2rem,5.4vw,5rem)}
+.still *{transition:none!important;animation:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="view" aria-hidden="true"></canvas>
 <div id="labels" aria-hidden="true"></div>
+<div id="danger"></div>
 <section id="intro">
-  <h1>Hi, I'm Faraz. My work is inside a burning maze.</h1>
-  <p>I study computer science at NIT Delhi and build AI agents, trading tools and security projects. Run to a <span class="blue">blue light</span> for a project, or a <span class="violet">violet light</span> to learn about me.</p>
-  <div class="go"><button class="btn" id="play">Enter the maze</button><button class="btn" id="skip">Skip the game</button></div>
+  <h1>Hi, I'm Faraz. This burning maze is my portfolio.</h1>
+  <p>I'm a computer science student at NIT Delhi. I build full-stack apps, AI agents, trading tools and security projects, and you'll find them at the lights in this maze.</p>
+  <p>You're the white cube. Run to a <span class="blue">blue light</span> to see a project, or a <span class="violet">violet light</span> to read about my experience, education and skills. Don't let the fire catch you.</p>
+  <div class="go"><button class="btn" id="play">Enter the maze</button><button class="btn" id="skip">Skip to my work</button></div>
 </section>
-<div id="hud"><div id="dots"></div><span id="count"></span><button class="btn" id="all">See it all on one page</button></div>
+<div id="hud"><div id="dots"></div><span id="time">0:00</span><span id="count"></span><button class="btn" id="mute">Mute</button><button class="btn" id="all">See it all<span> on one page</span></button></div>
 <section id="card" aria-live="polite" inert></section>
+<section id="end" inert></section>
 <div id="tip" role="status"></div>
-<div id="page" tabindex="-1" inert><div id="top"><button class="btn" id="back">Play the maze</button></div><main id="doc"></main></div>
+<div id="page" tabindex="-1" inert><div id="top"><button class="btn" id="back">Play the maze</button><div id="fuse" aria-hidden="true"><i></i><b></b></div></div><main id="doc"></main></div>
 <noscript>Syed Faraz Ahmad, computer science at NIT Delhi. github.com/DoctorWolf69, farazsahmad8502@gmail.com</noscript>
 <script src="content.js"></script>
+<script src="sound.js"></script>
 <script type="module">
 // Low motion or no WebGL: start on the page. The maze only loads if the visitor asks for it.
 const gl=!!document.createElement('canvas').getContext('webgl2');
-const showPage=on=>{document.body.classList.toggle('page',on);if(on&&!$('#doc').children.length)buildPage();$('#page').inert=!on;if(on){$('#page').scrollTop=0;$('#page').focus({preventScroll:true})}};
+const showPage=on=>{document.body.classList.toggle('page',on);if(on&&!$('#doc').children.length)buildPage();$('#page').inert=!on;if(on){Sound.hush();$('#page').scrollTop=0;$('#page').focus({preventScroll:true});onScroll()}};
 if(!gl)$('#back').remove();
 if(still||!gl){showPage(true);await new Promise(go=>{if(gl)$('#back').onclick=go});showPage(false)}
 const [THREE,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass}]=await Promise.all(['three',...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass'].map(n=>`three/addons/postprocessing/${n}.js`)].map(m=>import(m)));
 
 // ---- maze ----
-const TICK=115,SPREAD=5,BURN=22,ASH=260;        // ms per step; steps per spread; steps burning; steps as ash
+const TICK=115,BURN=22,ASH=260;                 // ms per step; steps burning; steps as ash
+const pace=()=>found.size<4?5:found.size<8?4:3; // steps per spread: the fire speeds up as you find more
 const C=65,R=41,N=C*R,LET=2;
 const nameOf=k=>get(k).t;
 const wall=new Uint8Array(N),st=new Uint8Array(N),age=new Uint16Array(N),safe=new Uint8Array(N);
@@ -110,7 +150,7 @@ const ox=(C-58)>>1,oy=(R-14)>>1;                 // the name, with a clear lane 
 [...'FARAZ'].forEach((ch,k)=>FONT[ch].split(',').forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')for(let a=0;a<LET;a++)for(let b=0;b<LET;b++)wall[(oy+y*LET+b)*C+ox+(k*6+x)*LET+a]=LET})));
 for(let i=0;i<N;i++)if(wall[i]===1){const[x,y]=xy(i);if(x&&y&&x<C-1&&y<R-1)for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(wall[i+b*C+a]===LET)wall[i]=0}
 let me=(R-2)*C+(C>>1);if(wall[me])me++;wall[me]=0;safe[me]=1;
-const open=new Uint8Array(N),order=[me];open[me]=1;for(let h=0;h<order.length;h++)for(const n of near(order[h]))if(!wall[n]&&!open[n]){open[n]=1;order.push(n)}
+const start=me,open=new Uint8Array(N),order=[me];open[me]=1;for(let h=0;h<order.length;h++)for(const n of near(order[h]))if(!wall[n]&&!open[n]){open[n]=1;order.push(n)}
 const spots=WORK.map((k,j)=>{                     // one project per region: four above the name, four below
   const x0=1+(j%4)*16,y0=j<4?1:oy+15,c=order.filter(i=>{const[x,y]=xy(i);return x>x0+2&&x<x0+13&&y>=y0+2&&y<y0+10&&i!==me});
   const i=c[Math.random()*c.length|0];safe[i]=1;return i});
@@ -121,7 +161,8 @@ for(const k in STORY){let b=order[Math.min(16,order.length-1)],bd=-1;
 const at=new Map(spots.map((i,j)=>[i,KEYS[j]]));
 
 // ---- fire and runner ----
-let prev=me,home=me,target=-1,path=[],card='',held=null,moved=0,waited=0,steps=0,quiet=0,burning=0,playing=false,lit=true,flash=0;
+let prev=me,home=me,target=-1,path=[],card='',held=null,moved=0,waited=0,steps=0,quiet=0,burning=0,playing=false,lit=true,flash=0,time=0,danger=0,ended=false,opening=!still,wave=null,warn='';
+const lume=new Float32Array(N).fill(still?1:.1),flare=new Float32Array(N); // block brightness, and the flash as a wave passes
 const score={escaped:0,caught:0},found=new Set();
 function ignite(i){
   if(i===undefined){const[px,py]=xy(me),c=order.filter(k=>{const[x,y]=xy(k),d=Math.hypot(x-px,y-py);return!st[k]&&!safe[k]&&d>9&&(!playing||d<24)});i=c[Math.random()*c.length|0]}
@@ -130,9 +171,9 @@ function ignite(i){
 // Every cell is safe before the fire arrives and again after it burns out. Search by earliest
 // arrival over those two windows, so the runner can wait and then cross behind the fire.
 function plan(goal){
-  const INF=1e6,fd=new Float64Array(N).fill(INF),back=new Float64Array(N).fill(INF),q=[];
-  for(let i=0;i<N;i++){if(st[i]===1){fd[i]=0;back[i]=BURN-age[i]+2;q.push(i)}else if(st[i]===2){fd[i]=-1;back[i]=0}}
-  for(let h=0;h<q.length;h++)for(const n of near(q[h]))if(!wall[n]&&!safe[n]&&!st[n]&&fd[n]===INF){fd[n]=fd[q[h]]+SPREAD;back[n]=fd[n]*1.5+BURN+4;q.push(n)}
+  const INF=1e6,SP=pace(),fd=new Float64Array(N).fill(INF),back=new Float64Array(N).fill(INF),q=[];
+  for(let i=0;i<N;i++){if(st[i]===1){fd[i]=1-steps%SP;back[i]=BURN-age[i]+2;q.push(i)}else if(st[i]===2){fd[i]=-1;back[i]=0}}
+  for(let h=0;h<q.length;h++)for(const n of near(q[h]))if(!wall[n]&&!safe[n]&&!st[n]&&fd[n]===INF){fd[n]=fd[q[h]]+SP;back[n]=fd[n]*1.5+BURN+4+SP;q.push(n)}
   const T=new Float64Array(2*N).fill(INF),from=new Int32Array(2*N).fill(-1),B=[];
   const put=(s,t,f)=>{if(t<T[s]){T[s]=t;from[s]=f;(B[t]??=[]).push(s)}},s0=st[me]===2?me+N:me;put(s0,0,-1);
   let end=-1,best=s0,slack=-INF;
@@ -144,32 +185,37 @@ function plan(goal){
 }
 function tick(){
   steps++;burning=0;prev=me;
-  if(steps%SPREAD===0){const nx=[];for(let i=0;i<N;i++)if(st[i]===1)for(const n of near(i))if(!wall[n]&&!safe[n]&&!st[n]&&Math.random()<.8)nx.push(n);for(const n of nx)if(!st[n]){st[n]=1;age[n]=0}}
-  for(let i=0;i<N;i++)if(st[i]){age[i]++;if(st[i]===1){burning++;if(age[i]>BURN){st[i]=2;age[i]=0}}else if(age[i]>ASH)st[i]=0}
+  if(!wave&&steps%pace()===0){const nx=[];for(let i=0;i<N;i++)if(st[i]===1)for(const n of near(i))if(!wall[n]&&!safe[n]&&!st[n]&&Math.random()<.8)nx.push(n);for(const n of nx)if(!st[n]){st[n]=1;age[n]=0}}
+  for(let i=0;i<N;i++)if(st[i]){age[i]++;if(st[i]===1){burning++;if(age[i]>BURN){st[i]=wave?0:2;age[i]=0}}else if(age[i]>ASH)st[i]=0}
   const h=new Float32Array(N);for(let i=0;i<N;i++){const n=near(i);let s=0;for(const k of n)s+=heat[k];h[i]=st[i]===1?1:(heat[i]*.4+s/n.length*.6)*.93}heat=h;
   if(playing){
     if(held){target=-1;path=[];const n=me+held;if(!wall[n]){me=n;moved++}}
     else if(target>=0){if(plan(target)){me=path.shift();moved++;waited=0}else if(++waited===5)tip('Waiting for the fire to pass...');if(me===target){target=-1;path=[]}}
     if(at.has(me)&&me!==prev)arrive(at.get(me));
     if(st[me]===1)caught();
+    if(lit&&found.size>3&&steps%40===0)ignite();
   }
-  quiet=burning?0:quiet+1;if(lit&&quiet>(playing?30:12))ignite();
+  let d=99;if(playing){const[x,y]=xy(me);for(let i=0;i<N;i++)if(st[i]===1)d=Math.min(d,Math.hypot(i%C-x,(i/C|0)-y))}
+  danger=card||safe[me]?0:Math.max(0,Math.min(1,1-(d-1.5)/6));if(playing){Sound.fire(Math.max(0,1-d/20)*(card?.35:1),danger);if(me!==prev)Sound.step()}
+  $('#danger').style.opacity=danger;
+  quiet=burning?0:quiet+1;if(lit&&!wave&&!opening&&quiet>(playing?30:12))ignite();
 }
 function caught(){
-  score.caught++;flash=1;target=-1;path=[];held=null;me=prev=home;
+  Sound.caught();score.caught++;time+=5;flash=1;target=-1;path=[];held=null;me=prev=home;
   const[hx,hy]=xy(home);for(let i=0;i<N;i++)if(st[i]===1){const[x,y]=xy(i);if(Math.hypot(x-hx,y-hy)<9){st[i]=2;age[i]=0}}
-  tip('The fire caught you. Back to your last safe spot.',true);
+  tip('The fire caught you. 5 seconds added.',true);
 }
 function mark(k){
-  if(found.has(k))return;found.add(k);const j=KEYS.indexOf(k);labels[j].classList.add('found');dotsUI[j].classList.add('found');$('#count').textContent=`${found.size} of ${KEYS.length} found`;
+  if(found.has(k))return;found.add(k);Sound.found(found.size);const j=KEYS.indexOf(k);labels[j].classList.add('found');dotsUI[j].classList.add('found');$('#count').textContent=`${found.size} of ${KEYS.length} found`;
+  warn=found.size===4?'The fire is getting faster.':found.size===8?'The fire is at full speed. Four lights left.':warn;
   if(found.size===KEYS.length){score.escaped++;allDone=true}
 }
 let allDone=false;
-function arrive(k){home=me;mark(k);if(target>=0){tip('Found: '+nameOf(k));return} // just passing through
+function arrive(k){home=me;mark(k);if(target>=0&&!allDone){tip('Found: '+nameOf(k));return} // just passing through
   openCard(k)}
 window.Fire={score,jump(k){closeCard();target=-1;held=null;me=prev=spots[KEYS.indexOf(k)];arrive(k)},start(n=3){lit=true;while(n--)ignite()},stop(){lit=false;for(let i=0;i<N;i++)if(st[i]===1)st[i]=2},
-  test(n){let bad=0;const was=playing;playing=true;for(let k=0;k<n;k++){if(target<0)target=spots[Math.random()*spots.length|0];if(target===me)target=-1;tick();if(wall[me])bad++;for(let i=0;i<N;i++)if(st[i]===1&&(wall[i]||safe[i]))bad++}playing=was;return{...score,found:found.size,moved,bad}},
-  get state(){return{card,found:found.size,me,target,burning,playing,spots,moved}}};
+  test(n){let bad=0;Sound.skip=true;const was=playing;playing=true;for(let k=0;k<n;k++){if(target<0)target=spots[Math.random()*spots.length|0];if(target===me)target=-1;tick();if(wall[me])bad++;for(let i=0;i<N;i++)if(st[i]===1&&(wall[i]||safe[i]))bad++}playing=was;Sound.skip=false;return{...score,found:found.size,moved,bad}},
+  get state(){return{card,ended,opening,time,danger,found:found.size,me,target,burning,playing,spots,moved}}};
 
 // ---- scene ----
 const cv=$('#view'),ren=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
@@ -191,42 +237,62 @@ const E=420,ep=new Float32Array(E*3).fill(-5000),ev=Array.from({length:E},()=>({
 const embers=new THREE.Points(eg,new THREE.PointsMaterial({color:new THREE.Color(5,1.7,.4),size:.11,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));embers.frustumCulled=false;scene.add(embers);
 const hero=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,2.4,2.8)}));scene.add(hero);
 const lamp=new THREE.PointLight(0xd8ecff,14,9,1.6);scene.add(lamp);
+const L=order.reduce((a,i)=>{const d=i=>Math.hypot(px(i),pz(i)-8.5);return d(i)<d(a)?i:a}),spark=new THREE.Mesh(new THREE.BoxGeometry(.45,.45,.45),new THREE.MeshBasicMaterial({color:new THREE.Color(5,2,.5)}));spark.visible=false;scene.add(spark);
 const dots=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,.05,.14),new THREE.MeshBasicMaterial({color:0xbfdcff}),200);dots.frustumCulled=false;scene.add(dots);
 const beams=spots.map((i,j)=>{const me=KEYS[j]in STORY;const m=new THREE.Mesh(new THREE.CylinderGeometry(.16,.3,9,12,1,true).translate(0,4.5,0),new THREE.MeshBasicMaterial({color:me?new THREE.Color(1.35,.55,2.1):new THREE.Color(.5,1.35,2.2),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
   m.position.set(px(i),0,pz(i));const b=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,.9),new THREE.MeshBasicMaterial({color:me?new THREE.Color(1.6,.8,2.4):new THREE.Color(.7,1.6,2.4)}));m.add(b);scene.add(m);return m});
 const labels=KEYS.map(k=>{const b=document.createElement('button');b.tabIndex=-1;b.textContent=nameOf(k);b.className=k in STORY?'me':'';b.onclick=()=>goTo(k);$('#labels').append(b);return b});
 
 function paint(){
-  walls.forEach((i,j)=>{const h=Math.min(1,heat[i]*1.1)**1.3,t=tint[j],n=t>.5;blocks.setColorAt(j,K.setRGB(t*(1-h*.4)+h*(n?2.6:1.5),t*(n?1.02:1.1)*(1-h*.55)+h*(n?.75:.42),t*(n?1.08:1.5)*(1-h*.85)+h*.05))});blocks.instanceColor.needsUpdate=true;
+  walls.forEach((i,j)=>{const h=Math.min(1,heat[i]*1.1)**1.3,t=tint[j]*lume[i],n=wall[i]===LET,f=flare[i],w=ended?[.5,1.1,2]:[2.6,1,.2];flare[i]*=.86;blocks.setColorAt(j,K.setRGB(f*w[0]+t*(1-h*.4)+h*(n?2.6:1.5),f*w[1]+t*(n?1.02:1.1)*(1-h*.55)+h*(n?.75:.42),f*w[2]+t*(n?1.08:1.5)*(1-h*.85)+h*.05))});blocks.instanceColor.needsUpdate=true;
   for(let i=0;i<N;i++){const h=heat[i],a=st[i]===2?.05*(1-age[i]/ASH):0;glow[i*4]=.006+h*h*.7+a;glow[i*4+1]=.007+h*h*h*.2+a*.25;glow[i*4+2]=.011+h*h*.03;glow[i*4+3]=1}gt.needsUpdate=true;
   path.slice(0,200).forEach((i,j)=>dots.setMatrixAt(j,M.makeTranslation(px(i),.05,pz(i))));dots.count=Math.min(200,path.length);dots.instanceMatrix.needsUpdate=true;
 }
 // ---- camera ----
-const eye=V(0,70,50),look=V(0,0,0),wantE=V(),wantL=V(),P=V();let W=1,H=1,sy=0,t0=performance.now();
+const eye=opening?V(px(L)+3,3.5,pz(L)+13):V(0,70,50),look=V(px(L),opening?16:0,pz(L)),wantE=V(),wantL=V(),P=V();let W=1,H=1,sy=0,T=0;
 function size(){W=innerWidth;H=innerHeight;ren.setSize(W,H,false);comp.setPixelRatio(ren.getPixelRatio());comp.setSize(W,H);cam.aspect=W/H}
 addEventListener('resize',size);size();
 function shot(now,dt){
-  const small=W<=760,k=1-Math.exp(-dt*(card?2.4:playing?3.2:2));let ty=0;
-  if(playing&&card){const i=spots[KEYS.indexOf(card)],a=now*.00012;               // circle the light
+  const small=W<=760,falling=opening&&T<1.3,k=1-Math.exp(-dt*(falling?7:card?2.4:playing?3.2:2));let ty=0;
+  if(falling){wantL.set(px(L),spark.position.y*.6+1,pz(L));wantE.set(px(L)+3,3.5,pz(L)+13)}
+  else if(playing&&card){const i=spots[KEYS.indexOf(card)],a=now*.00012;               // circle the light
     wantL.set(px(i),1.2,pz(i));wantE.set(px(i)+Math.sin(a)*10,small?13:10,pz(i)+Math.cos(a)*10);ty=H*(small?.32:.25)}
   else if(playing){wantL.set(hero.position.x,0,hero.position.z);wantE.set(hero.position.x,small?24:19,hero.position.z+14)}
   else{const d=Math.max(46,33.5/(Math.tan(cam.fov*Math.PI/360)*W/H)),a=Math.sin(now*.00016)*.13;
     wantL.set(0,0,0);wantE.set(Math.sin(a)*d*.62,d*.8,Math.cos(a)*d*.6);ty=H*(small?.16:.17)}
   eye.lerp(wantE,k);look.lerp(wantL,k);sy+=(ty-sy)*k;
-  cam.setViewOffset(W,H,0,sy,W,H);cam.position.copy(eye);cam.lookAt(look);cam.updateMatrixWorld();
+  cam.setViewOffset(W,H,0,sy,W,H);cam.position.copy(eye);if(danger>.5&&!still)cam.position.add(V(Math.random()-.5,Math.random()-.5,0).multiplyScalar((danger-.5)*.22));cam.lookAt(look);cam.updateMatrixWorld();
 }
-let last=0,acc=0;
+// a wave rolls out from one cell: fire in the opening, calm at the end
+function sweep(dt){
+  const w=wave,[wx,wy]=xy(w.i);w.r+=dt*26;
+  for(let i=0;i<N;i++){if(!w.done[i]){if(Math.hypot(i%C-wx,(i/C|0)-wy)>w.r)continue;w.done[i]=1;
+      if(w.fire){lume[i]=1;if(open[i]&&!safe[i]){st[i]=1;age[i]=BURN-9}}else if(wall[i]===LET)lume[i]=1.9;
+      if(wall[i]===LET)flare[i]=1}
+    if(!w.fire)st[i]=0}
+  if(w.fire&&w.r>22)document.body.classList.remove('opening');
+  if(w.r>(w.fire?46:80)){if(w.fire)endOpening();else wave=null}
+}
+function endOpening(){if(!opening)return;opening=false;wave=null;lume.fill(1);st.fill(0);spark.visible=false;lamp.color.set(0xd8ecff);lamp.distance=9;document.body.classList.remove('opening');for(let k=0;k<3;k++)ignite()}
+for(const e of['pointerdown','keydown'])addEventListener(e,endOpening); // any click or key skips it
+function drop(dt){
+  T+=dt;const u=Math.min(1,Math.max(0,(T-.3)/.85));spark.visible=u<1;spark.position.set(px(L),26*(1-u*u)+.3,pz(L));spark.rotation.set(T*5,T*4,0);
+  lamp.color.set(0xff8a3c);lamp.distance=26;lamp.position.copy(spark.position);lamp.intensity=u<1?90:Math.max(0,lamp.intensity-dt*90);
+  if(u===1&&!wave)wave={i:L,r:0,fire:true,done:new Uint8Array(N)};
+}
+let last=0,acc=0,shown=0;
 function frame(now){
   requestAnimationFrame(frame);if(document.body.classList.contains('page')){last=now;return}const dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt*1000;
-  if(now-t0>900&&acc>=TICK){acc%=TICK;tick();paint()}
-  const f=Math.min(1,acc/TICK);hero.position.set(px(prev)+(px(me)-px(prev))*f,.42,pz(prev)+(pz(me)-pz(prev))*f);lamp.position.copy(hero.position).setY(1.6);hero.visible=playing;lamp.intensity=playing?14:0;
+  const step=wave||opening?55:TICK;if(acc>=step){acc%=step;tick();paint()}
+  if(playing&&!card){time+=dt;if((time|0)!==shown){shown=time|0;$('#time').textContent=clock(time)}}
+  const f=Math.min(1,acc/step);hero.position.set(px(prev)+(px(me)-px(prev))*f,.42,pz(prev)+(pz(me)-pz(prev))*f);lamp.position.copy(hero.position).setY(1.6);hero.visible=playing||ended;lamp.intensity=playing||ended?14:0;if(opening)drop(dt);if(wave)sweep(dt);
   let c=0;for(let i=0;i<N;i++)if(st[i]===1){const a=Math.min(1,age[i]/4)*(1-age[i]/BURN*.75),q=.75+.25*Math.sin(now*.013+i*7)+.15*Math.sin(now*.031+i*3);
     flames.setMatrixAt(c,M.compose(V(px(i),0,pz(i)),Q,V(.35+.45*a,(.25+1.15*a)*q,.35+.45*a)));flames.setColorAt(c++,K.setRGB(1.7*a+.4,(.5*a*q+.05),.05*a))}
   flames.count=c;flames.instanceMatrix.needsUpdate=true;flames.instanceColor.needsUpdate=true;
   const hotCells=c?[...st.keys()].filter(i=>st[i]===1):[];
-  ev.forEach((e,j)=>{if(e.l<=0){if(hotCells.length&&Math.random()<.12){const i=hotCells[Math.random()*hotCells.length|0];ep.set([px(i)+Math.random()-.5,.6,pz(i)+Math.random()-.5],j*3);e.l=.6+Math.random()*1.4;e.s=1.2+Math.random()*2.2;e.w=Math.random()*6}else ep[j*3+1]=-5000}
+  ev.forEach((e,j)=>{if(e.l<=0){if(hotCells.length&&Math.random()<(wave?.5:.12)){const i=hotCells[Math.random()*hotCells.length|0];ep.set([px(i)+Math.random()-.5,.6,pz(i)+Math.random()-.5],j*3);e.l=.6+Math.random()*1.4;e.s=1.2+Math.random()*2.2;e.w=Math.random()*6}else ep[j*3+1]=-5000}
     else{e.l-=dt;ep[j*3+1]+=e.s*dt;ep[j*3]+=Math.sin(now*.003+e.w)*dt*.7}});eg.attributes.position.needsUpdate=true;
-  beams.forEach((b,j)=>{const d=found.has(KEYS[j]);b.material.opacity=(d?.12:.5)+.08*Math.sin(now*.003+j);b.rotation.y=now*.001});
+  beams.forEach((b,j)=>{const d=found.has(KEYS[j])&&!ended;b.scale.y+=((lume[spots[j]]<1?.001:1)-b.scale.y)*Math.min(1,dt*5);b.material.opacity=(d?.12:.5)+.08*Math.sin(now*.003+j);b.rotation.y=now*.001});
   shot(now,dt);
   labels.forEach((b,j)=>{P.set(beams[j].position.x,playing?2.6:3.4,beams[j].position.z).project(cam);const x=(P.x+1)/2*W,y=(1-P.y)/2*H,show=playing&&!card&&P.z<1&&x>10&&x<W+60&&y>50&&y<H+20;
     b.style.visibility=show?'visible':'hidden';if(show)b.style.transform=`translate(${x|0}px,${y|0}px) translate(-50%,-100%)`});
@@ -236,23 +302,42 @@ function frame(now){
 
 // ---- controls ----
 let tipT;function tip(t,bad){const e=$('#tip');e.textContent=t;e.className='on'+(bad?' bad':'');clearTimeout(tipT);tipT=setTimeout(()=>e.className='',4200)}
-const play=()=>{document.body.classList.add('playing');showPage(false);if(!playing){playing=true;quiet=0;ignite();ignite()}};
-const how=(matchMedia('(pointer:coarse)').matches?'Tap where you want to run.':'Click where you want to run, or use the arrow keys.')+' Blue lights are projects, violet lights are about me.';
+const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
+const play=()=>{Sound.start();endOpening();if(ended)again();document.body.classList.add('playing');showPage(false);if(!playing){playing=true;quiet=0;ignite();ignite()}};
+const how=(matchMedia('(pointer:coarse)').matches?'Tap anywhere in the maze and your cube runs there.':'Click anywhere in the maze and your cube runs there, or use the arrow keys.')+' There are 12 lights to find.';
 function goTo(k){play();closeCard();held=null;const i=spots[KEYS.indexOf(k)];if(me===i)arrive(k);else target=i}
 function nearest(){let b='',bd=1e9;const[mx,my]=xy(me);KEYS.forEach((k,j)=>{const[x,y]=xy(spots[j]),d=Math.hypot(x-mx,y-my);if(!found.has(k)&&d<bd){bd=d;b=k}});return b}
-function closeCard(){if(!card)return;card='';document.body.classList.remove('carded');$('#card').inert=true;if(allDone){allDone=false;tip('You found everything!')}}
+function closeCard(){if(!card)return;card='';document.body.classList.remove('carded');$('#card').inert=true;
+  if(allDone)finish();else if(warn){tip(warn,true);warn='';ignite();ignite()}}
+function finish(){
+  let best=0;try{best=+localStorage.mazeBest||0;if(!best||time<best)localStorage.mazeBest=time}catch{}
+  Sound.end();ended=true;allDone=playing=lit=false;target=-1;path=[];held=null;warn='';wave={i:me,r:0,done:new Uint8Array(N)};
+  const c=score.caught,b=(t,f)=>el('button',{className:'btn',textContent:t,onclick:f});
+  $('#end').replaceChildren(
+    el('h2',{textContent:'You found everything.',tabIndex:-1}),
+    el('p',{className:'lead',textContent:`Your time was ${clock(time)}. ${c?`The fire caught you ${c===1?'once':c+' times'}.`:'The fire never caught you.'} ${best&&best<=time?`Your best is ${clock(best)}.`:best?"That's a new best.":''}`}),
+    el('p',{textContent:"That's all my projects and my story so far. If you have a role or a project in mind, I'd love to hear about it."}),links(),
+    el('div',{className:'go'},anchor('Email me','mailto:'+MAIL,'btn'),b('Run it again',()=>{play();tip(how)}),b('See it all on one page',()=>showPage(true))));
+  $('#end').inert=false;document.body.classList.add('ended');setTimeout(()=>ended&&$('#end h2').focus({preventScroll:true}),1800);
+}
+function again(){
+  ended=allDone=false;lit=true;wave=null;time=score.caught=0;me=prev=home=start;found.clear();lume.fill(1);st.fill(0);
+  for(const b of[...labels,...dotsUI])b.classList.remove('found');$('#count').textContent=`0 of ${KEYS.length} found`;$('#time').textContent='0:00';
+  $('#end').inert=true;document.body.classList.remove('ended');
+}
 function openCard(k){
-  card=k;$('#tip').className='';const p=PROJECTS[k],next=nearest(),btn=(t,f,c='btn')=>el('button',{textContent:t,className:c,onclick:f});
+  card=k;held=null;$('#tip').className='';const p=PROJECTS[k],next=nearest(),btn=(t,f,c='btn')=>el('button',{textContent:t,className:c,onclick:f});
   $('#card').replaceChildren(
     el('div',{},el('h2',{textContent:nameOf(k),tabIndex:-1}),el('p',{className:'lead',textContent:get(k).s})),
     p?el('div',{className:'work'},el('div',{},facts(k),el('p',{className:'when',textContent:'Built with '+p.k})),art(k)):items(k),
     ...(k==='about'?[links()]:[]),
-    el('div',{className:'go'},p&&code(k),next?btn('Next light',()=>goTo(next)):btn('See it all on one page',()=>showPage(true)),btn('Keep exploring',closeCard,'btn quiet')));
+    el('div',{className:'go'},p&&demo(k),p&&code(k),next?btn('Next light',()=>goTo(next)):btn('Finish the run',closeCard),next&&btn('Keep exploring',closeCard,'btn quiet')));
   $('#card').inert=false;$('#card').scrollTop=0;document.body.classList.add('carded');$('#card h2').focus({preventScroll:true});
 }
 const dotsUI=KEYS.map(k=>{const b=el('button',{className:k in STORY?'me':'',title:nameOf(k),onclick:()=>goTo(k)});b.setAttribute('aria-label','Run to '+nameOf(k));$('#dots').append(b);return b});
 $('#count').textContent=`0 of ${KEYS.length} found`;
 $('#play').onclick=()=>{play();tip(how)};
+const muteUI=()=>{$('#mute').textContent=Sound.muted?'Unmute':'Mute'};muteUI();$('#mute').onclick=()=>{Sound.toggle();muteUI()};
 $('#skip').onclick=$('#all').onclick=()=>showPage(true);
 $('#back').onclick=()=>{if(playing)showPage(false);else $('#play').click()};
 const ray=new THREE.Raycaster(),ground=new THREE.Plane(V(0,1,0),0);
@@ -261,10 +346,10 @@ cv.onpointerdown=e=>{if(!playing)return;closeCard();document.activeElement?.blur
 const DIR={ArrowUp:-C,w:-C,ArrowDown:C,s:C,ArrowLeft:-1,a:-1,ArrowRight:1,d:1},keyOf=e=>e.key.length===1?e.key.toLowerCase():e.key;let down='';
 addEventListener('keydown',e=>{if(document.body.classList.contains('page')){if(e.key==='Escape')$('#back')?.click();return}
   if(e.key==='Escape'){closeCard();return}
-  if(e.ctrlKey||e.metaKey||e.altKey)return;const k=keyOf(e);if(playing&&k in DIR){e.preventDefault();closeCard();down=k;held=DIR[k]}});
+  if(e.ctrlKey||e.metaKey||e.altKey)return;const k=keyOf(e);if(playing&&k in DIR){e.preventDefault();if(e.repeat&&!held)return;closeCard();if(ended)return;down=k;held=DIR[k]}});
 addEventListener('keyup',e=>{if(keyOf(e)===down){down='';setTimeout(()=>{if(!down)held=null},held&&!acc?0:60)}});
 addEventListener('blur',()=>{held=null;down=''});
-for(let k=0;k<3;k++)ignite();paint();requestAnimationFrame(frame);
+if(!opening)for(let k=0;k<3;k++)ignite();paint();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
