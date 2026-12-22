@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050609;--fg:#ccd3df;--hi:#fff;--fire:#ff7a2b;--pad:clamp(1.25rem,4vw,3.5rem)}
+:root{--bg:#050609;--fg:#ccd3df;--hi:#fff;--dim:#8a93a6;--fire:#ff7a2b;--pad:clamp(1.25rem,4vw,3.5rem)}
 *{box-sizing:border-box;margin:0}
 html{background:var(--bg);color-scheme:dark}
 body{color:var(--fg);font:400 1.1rem/1.55 Anybody,system-ui,sans-serif;min-height:100dvh;display:grid;align-content:center;gap:1.5rem;padding:2rem var(--pad);overflow-x:hidden}
@@ -21,6 +21,7 @@ p{max-width:52ch}
 .btn:hover{translate:0 -3px;background:var(--hi);border-color:var(--hi);color:#0b0600;box-shadow:0 10px 24px -8px rgb(255 122 43/.75)}
 :focus-visible{outline:2px solid #8a94ff;outline-offset:3px}
 </style>
+<link rel="stylesheet" href="/shared.css">
 </head>
 <body>
 <main style="display:contents">
@@ -35,6 +36,7 @@ p{max-width:52ch}
   Object.assign(wayOut,{word:'404',flare:[0,0,0],rate:1.1,p:0,to:1});
   document.body.classList.remove('opening');
   $('#scene').replaceWith(wayOutArt());
+  track('404');setTimeout(()=>award('lost'),1400);
 </script>
 </body>
 </html>

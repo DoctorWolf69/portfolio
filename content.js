@@ -295,12 +295,12 @@ function wayOutArt(){const c=art('exit');c.onclick=e=>{const{u,x0,y0}=wayOut.at,
 // the visitor's last escape, shown in the footer
 const BADGES=[['escape','Escaped','Got out of the maze'],['clean','Fireproof','Escaped without the fire catching you'],['fast','Speedrun','Escaped in under 2 minutes'],
   ['secrets','Treasure hunter','Found all 8 secrets in one run'],['code','Arcade kid','Typed the cheat code'],['ticket','All aboard','Rode the golden train'],
-  ['lost','Lost','Found the page that burned down'],['hacker','Root access','Found the hidden terminal']];
+  ['lost','Lost','Found the page that burned down'],['hacker','Root access','Found the hidden terminal'],['explorer','Explorer','Found the hidden room']];
 const earned=()=>{try{return JSON.parse(localStorage.mazeBadges||'[]')}catch{return[]}};
 // 8x8 pixel icons, drawn as blocks like the maze
 const ICON={escape:'XXXXX...|X...X...|X...X.X.|X.XXXXXX|X...X.X.|X...X...|X...X...|XXXXX...',clean:'XXXXXXXX|X......X|X..XX..X|X.XXXX.X|X..XX..X|.X....X.|..X..X..|...XX...',
   fast:'....XXX.|...XXX..|..XXX...|.XXXXXX.|...XXX..|..XXX...|.XXX....|.X......',secrets:'.XXX....|X...X...|X...X...|.XXXXXXX|......X.|.....XX.|......X.|........',
-  code:'........|.XXXXXX.|XX.XXXXX|X...X.XX|XX.XXX.X|XXXXXXXX|XX....XX|........',lost:'..XXXX..|.X...XX.|X...XX.X|X..XX..X|X..XX..X|X.XX...X|.XX...X.|..XXXX..',hacker:'XXXXXXXX|X......X|X.X....X|X..X...X|X.X....X|X...XX.X|X......X|XXXXXXXX',ticket:'.XXXXXX.|XX....XX|XX....XX|XXXXXXXX|X.XXXX.X|XXXXXXXX|.X....X.|X......X'};
+  code:'........|.XXXXXX.|XX.XXXXX|X...X.XX|XX.XXX.X|XXXXXXXX|XX....XX|........',lost:'..XXXX..|.X...XX.|X...XX.X|X..XX..X|X..XX..X|X.XX...X|.XX...X.|..XXXX..',explorer:'..XXXX..|.X....X.|X..XX..X|X..XX..X|X...X..X|X..XXX.X|X......X|XXXXXXXX',hacker:'XXXXXXXX|X......X|X.X....X|X..X...X|X.X....X|X...XX.X|X......X|XXXXXXXX',ticket:'.XXXXXX.|XX....XX|XX....XX|XXXXXXXX|X.XXXX.X|XXXXXXXX|.X....X.|X......X'};
 const badgeIcon=id=>{const s=el('span',{className:'ico'});s.innerHTML=`<svg viewBox="0 0 8 8" shape-rendering="crispEdges">${ICON[id].split('|').flatMap((r,y)=>[...r].map((v,x)=>v==='X'?`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`:'')).join('')}</svg>`;return s};
 const badgeRow=(mini,fresh=[])=>{const have=earned();return el('ul',{className:mini?'trophies mini':'trophies','aria-label':`Achievements, ${have.length} of ${BADGES.length}`},...BADGES.map(([id,n,d],i)=>{
   const li=el('li',{className:(have.includes(id)?'got':'')+(fresh.includes(id)?' new':'')},badgeIcon(id),el('b',{textContent:n}),!mini&&el('span',{textContent:have.includes(id)?d:'Locked: '+d.toLowerCase()}));
@@ -335,17 +335,18 @@ function tzLine(){const p=el('p',{className:'tz'}),fmt=z=>new Date().toLocaleTim
 
 // the hidden terminal: press ~ (or tap the name on the page five times)
 const TERM={
-  help:()=>'Commands: whoami, ls, projects, open <name or number>, skills, resume, contact, status, sudo hire faraz, rm -rf fire, clear, exit',
+  help:()=>'Commands: whoami, ls, projects, contrast, open <name or number>, skills, resume, contact, status, sudo hire faraz, rm -rf fire, clear, exit',
   whoami:()=>"Syed Faraz Ahmad. Computer science student at NIT Delhi, class of 2028. I build full-stack apps, AI agents, trading tools and security projects.",
-  ls:()=>'projects/  experience/  education/  skills.txt  resume.pdf  fire.sh',
+  ls:a=>a[0]==='-a'?'.  ..  .hidden_room  projects/  experience/  education/  skills.txt  resume.pdf  fire.sh':'projects/  experience/  education/  skills.txt  resume.pdf  fire.sh',
   projects:()=>WORK.map((k,i)=>`${String(i+1).padStart(2)}  ${PROJECTS[k].t.padEnd(22)} ${PROJECTS[k].s}`).join('\n')+'\n\nType open 3, or open malguard.',
   skills:()=>Object.keys(SKILL).join(', '),
   status:()=>STATUS,
   resume:()=>{open(encodeURI(RESUME),'_blank');return'Opening my résumé in a new tab.'},
+  contrast:()=>contrast()?'High contrast on.':'High contrast off.',
   contact:()=>el('span',{},'Email: ',anchor(MAIL,'mailto:'+MAIL),'\nGitHub: ',anchor('DoctorWolf69',GH.slice(0,-1)),'\nLinkedIn: ',anchor('farazsahmad','https://www.linkedin.com/in/farazsahmad/')),
   open:a=>{const q=a.join(' ').toLowerCase(),k=WORK[+q-1]||WORK.find(k=>k===q||PROJECTS[k].t.toLowerCase().includes(q));if(!q||!k)return['err','No project like that. Type projects to see the list.'];
     term(false);setTimeout(()=>{if(document.body.classList.contains('page')||!window.Fire){const a=[...document.querySelectorAll('#doc article')].find(a=>a.querySelector('h3').textContent===PROJECTS[k].t);a?.scrollIntoView({behavior:still?'auto':'smooth',block:'center'})}else{$('#play')?.click();Fire.jump(k)}},300);return'Opening '+PROJECTS[k].t+'...'},
-  'cat':a=>a[0]==='resume.pdf'?TERM.resume():a[0]==='skills.txt'?TERM.skills():a[0]==='fire.sh'?'#!/bin/sh\nwhile true; do spread; done   # good luck':['err',`cat: ${a[0]||''}: no such file`],
+  'cat':a=>a[0]==='resume.pdf'?TERM.resume():a[0]==='skills.txt'?TERM.skills():a[0]==='fire.sh'?'#!/bin/sh\nwhile true; do spread; done   # good luck':a[0]==='.hidden_room'?"One wall in the bottom right of the maze isn't real. Walk into it.":['err',`cat: ${a[0]||''}: no such file`],
   sudo:a=>{if(a.join(' ')!=='hire faraz')return['err','Permission denied. Only one sudo command works here.'];const p=el('span',{textContent:'[..........] checking references'}),o=$('#term .out');let n=0;
     const t=setInterval(()=>{n++;p.textContent=`[${'#'.repeat(n)}${'.'.repeat(10-n)}] ${['checking references','compiling projects','reviewing the maze','approving'][Math.min(3,n/3|0)]}`;o.scrollTop=o.scrollHeight;
       if(n===10){clearInterval(t);out(el('span',{className:'ok'},'Access granted. Next step: ',anchor('email Faraz','mailto:'+MAIL+'?subject=Internship'),'.'))}},180);return p},
@@ -406,6 +407,23 @@ if(!still&&matchMedia('(pointer:fine)').matches){const c=el('canvas',{className:
 
 // printing the page gives a plain résumé-style layout; build the page first if only the maze was open
 addEventListener('beforeprint',()=>{if(!$('#doc').children.length)buildPage()});
+
+const boot=(()=>{const b=$('#boot');if(!b||still||location.hash==='#work'||!document.createElement('canvas').getContext('webgl2')){b?.remove();return null}
+  const pre=b.querySelector('pre'),q=[],back=localStorage.mazeSeen==='1';let busy=false,done=null;b.classList.add('on');
+  const pump=()=>{if(busy)return;const l=q.shift();if(!l){if(done){const f=done;done=null;setTimeout(f,350)}return}busy=true;pre.append(el('div',{className:l[1]||'',textContent:l[0]}));setTimeout(()=>{busy=false;pump()},back?0:110)};
+  const line=(t,c)=>{if(!back){q.push([t,c]);pump()}};
+  if(back)pre.append(el('div',{textContent:"> welcome back. the fire's still burning."}));else line('> faraz --start portfolio');
+  document.fonts.ready.then(()=>line('[ ok ] fonts'));
+  b.querySelector('a').onclick=e=>{e.preventDefault();location.hash='work';location.reload()};
+  const burn=()=>{try{localStorage.mazeSeen='1'}catch{}const rows=[...pre.children];b.classList.add('burning');
+    rows.forEach((r,i)=>{const from=rows.length-1-i;r.replaceChildren(...[...r.textContent].map(ch=>{const s=el('span',{textContent:ch});s.style.cssText=`--d:${(from*.11+Math.random()*.18).toFixed(2)}s;--x:${((Math.random()-.5)*40).toFixed(0)}px`;return s}))});
+    setTimeout(()=>b.remove(),1700)};
+  setTimeout(()=>{if(b.isConnected&&!b.classList.contains('burning'))burn()},14000); // never keep the log up if the maze fails to load
+  return{line,done:()=>{line('[warn] fire detected near the exit','warn');line('> good luck.');if(back||!q.length&&!busy)setTimeout(burn,back?250:350);else done=burn}}})();
+
+// offline: the service worker keeps a copy of the site (only works when served over http, not from a file)
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+const offline=()=>setTimeout(()=>toast("You're offline. The fire isn't."),1500);if(!navigator.onLine)addEventListener('load',offline);addEventListener('offline',offline);
 
 function lastRun(){
   const box=$('.run');if(!box)return;let last,best=0;try{last=JSON.parse(localStorage[LS('mazeLast')]||'null');best=+localStorage[LS('mazeBest')]||0}catch{}

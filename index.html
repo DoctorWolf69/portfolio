@@ -209,13 +209,24 @@ kbd{display:inline-block;min-width:1.8rem;text-align:center;padding:.15rem .5rem
 /* printing: a plain, readable résumé-style page */
 @media print{
   html,body{background:#fff!important;color:#000!important;height:auto!important;overflow:visible!important}
-  #view,#labels,#danger,#intro,#hud,#card,#end,#tip,#award,#top,#term,#keys,canvas,.embers,.confetti,.go,.run,.cubes,.copy,.burn,#fuse{display:none!important}
+  #view,#labels,#danger,#intro,#hud,#card,#end,#tip,#award,#top,#term,#keys,#boot,.tz,#danger,.art,.stack3d,canvas,.embers,.confetti,.go,.run,.cubes,.copy,.burn,#fuse{display:none!important}
   #page{position:static!important;inset:auto!important;opacity:1!important;visibility:visible!important;overflow:visible!important;height:auto!important;max-height:none!important}
-  #page *{color:#000!important;background:none!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important;translate:none!important;transform:none!important;opacity:1!important;filter:none!important;-webkit-text-fill-color:#000!important}
+  #page,#page *{color:#000!important;background:none!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important;translate:none!important;transform:none!important;opacity:1!important;filter:none!important;-webkit-text-fill-color:#000!important}
+  #page *::before,#page :not(a)::after{display:none!important}#doc>*,#doc header{min-height:0!important}
   #doc a[href^="http"]::after,#doc a[href^="mailto"]::after{content:" (" attr(href) ")";font-size:.8em}
-  #doc{padding:0!important}section{padding:1rem 0!important;break-inside:auto}article{break-inside:avoid;padding:.8rem 0!important;border-top:1px solid #bbb!important;grid-template-columns:1fr!important}
+  #doc{padding:0!important}section{padding:1rem 0!important;break-inside:auto}article{position:static!important;min-height:0!important;margin:0!important;break-inside:avoid;padding:.8rem 0!important;border-top:1px solid #bbb!important;grid-template-columns:1fr!important}
   h2{font-size:20pt!important}h3{font-size:14pt!important}.tile{border:1px solid #999!important}.tile::before{display:none!important}.status{border:1px solid #999!important}.status i{display:none}
 }
+/* boot log, burned away by the fire it warns about */
+#boot{display:none;position:fixed;inset:0;z-index:40;background:#050609;padding:clamp(1.5rem,6vw,5rem);font:500 clamp(.85rem,1.6vw,1.05rem)/1.7 ui-monospace,"Cascadia Code",Consolas,monospace;color:#9aa3b2}
+#boot.on{display:block}#boot pre{font:inherit;white-space:pre-wrap}#boot pre div:first-child{color:var(--hi)}#boot .warn{color:var(--fire)}
+#boot pre div:last-child::after{content:"_";color:var(--fire);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+#boot a{position:absolute;left:clamp(1.5rem,6vw,5rem);bottom:2rem;color:var(--accent);opacity:0;animation:show .4s 8s forwards}@keyframes show{to{opacity:1}}
+#boot.burning{pointer-events:none;background:transparent;transition:background .9s .35s}#boot.burning a,#boot.burning pre div::after{display:none}
+#boot.burning::before{content:"";position:absolute;inset:auto 0 0;height:100%;background:linear-gradient(transparent 0,rgb(255 122 43/.18) 8%,#050609 22%);animation:burnup 1.15s ease-in forwards}
+@keyframes burnup{from{translate:0 0}to{translate:0 -110%}}
+#boot.burning span{display:inline-block;white-space:pre;animation:char .7s var(--d) ease-in forwards}
+@keyframes char{25%{color:var(--fire);text-shadow:0 0 8px var(--fire)}50%{color:#fff;text-shadow:0 0 12px #ffd08a}100%{color:#ffd08a;opacity:0;translate:var(--x) -46px;scale:.2;rotate:40deg}}
 /* tour: a bar on the card counts down to the next stop */
 #tour span{color:var(--dim);font-weight:500}
 #card.timer::before{content:"";position:absolute;top:4.6rem;left:var(--pad);height:3px;background:var(--fire);box-shadow:0 0 10px var(--fire);animation:countdown var(--tour) linear both}
@@ -253,6 +264,7 @@ kbd{display:inline-block;min-width:1.8rem;text-align:center;padding:.15rem .5rem
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><pre></pre><a href="#work">Skip to my work</a></div>
 <canvas id="view" aria-hidden="true"></canvas>
 <div id="labels" aria-hidden="true"></div>
 <div id="danger"></div>
@@ -279,6 +291,7 @@ if(still||!gl||location.hash==='#work'){showPage(true); // #work opens straight 
   await new Promise(go=>{if(gl)$('#back').onclick=go});showPage(false)}
 const [THREE,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass}]=await Promise.all(['three',...['EffectComposer','RenderPass','UnrealBloomPass','OutputPass'].map(n=>`three/addons/postprocessing/${n}.js`)].map(m=>import(m)));
 
+boot?.line('[ ok ] 3d engine');
 // ---- maze ----
 const TICK=115,BURN=22,ASH=260;                 // ms per step; steps burning; steps as ash
 const pace=()=>found.size<GOAL*.3?5:found.size<GOAL*.6?4:3; // steps per spread: the fire speeds up as you find more
@@ -296,6 +309,10 @@ const ox=(C-58)>>1,oy=(R-14)>>1;                 // the name, with a clear lane 
 [...'FARAZ'].forEach((ch,k)=>FONT[ch].split(',').forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')for(let a=0;a<LET;a++)for(let b=0;b<LET;b++)wall[(oy+y*LET+b)*C+ox+(k*6+x)*LET+a]=LET})));
 for(let i=0;i<N;i++)if(wall[i]===1){const[x,y]=xy(i);if(x&&y&&x<C-1&&y<R-1)for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(wall[i+b*C+a]===LET)wall[i]=0}
 let me=(R-2)*C+(C>>1);if(wall[me])me++;wall[me]=0;safe[me]=1;
+// weather changes each visit; December brings snow and Diwali brings coloured lights. ?weather= and ?season= force them for testing
+const Q0=new URLSearchParams(location.search),SEASON=Q0.get('season')??(()=>{const d=new Date(),m=d.getMonth()+1;if(['2026-11-08','2027-10-29','2028-10-17','2029-11-05','2030-10-26'].some(x=>Math.abs(new Date(x+'T12:00')-d)<3.5*864e5))return'diwali';return m===12||m===1&&d.getDate()<=6?'winter':''})();
+const WEATHER=Q0.get('weather')??(SEASON==='winter'?'snow':['clear','clear','rain','wind'][Math.random()*4|0]),WIND=WEATHER==='wind'?[1,-1,C,-C][Math.random()*4|0]:0;
+const spreadOdds=(i,n)=>WEATHER==='rain'||WEATHER==='snow'?.55:WIND?(n-i===WIND?.97:.4):.8;
 const start=me,open=new Uint8Array(N),order=[me];open[me]=1;for(let h=0;h<order.length;h++)for(const n of near(order[h]))if(!wall[n]&&!open[n]){open[n]=1;order.push(n)}
 const spots=WORK.map((k,j)=>{                     // one project per region: four above the name, four below
   const n=Math.ceil(WORK.length/2),w=(C-2)/n|0,x0=1+(j%n)*w,y0=j<n?1:oy+15,c=order.filter(i=>{const[x,y]=xy(i);return x>x0+2&&x<x0+w-2&&y>=y0+2&&y<y0+10&&i!==me});
@@ -367,12 +384,13 @@ function tick(){
   steps++;burning=0;prev=me;if(playing&&!card&&trail.at(-1)?.[1]!==me)trail.push([Math.round(time*10),me]);
   const lured=(i,n)=>!decoy||Math.hypot(px(n)-px(decoy.i),pz(n)-pz(decoy.i))<Math.hypot(px(i)-px(decoy.i),pz(i)-pz(decoy.i));
   if(nameT){if(--nameT===0)sinkName(false);else for(const i of nameCells)if(st[i]===1)age[i]=Math.min(age[i],5)}
-  if(!wave&&!frozen&&!nameT&&steps%pace()===0){const nx=[];for(let i=0;i<N;i++)if(st[i]===1)for(const n of near(i))if(!wall[n]&&!safe[n]&&!st[n]&&lured(i,n)&&Math.random()<.8)nx.push(n);for(const n of nx)if(!st[n]){st[n]=1;age[n]=0}}
+  if(!wave&&!frozen&&!nameT&&steps%pace()===0){const nx=[];for(let i=0;i<N;i++)if(st[i]===1)for(const n of near(i))if(!wall[n]&&!safe[n]&&!st[n]&&lured(i,n)&&Math.random()<spreadOdds(i,n))nx.push(n);for(const n of nx)if(!st[n]){st[n]=1;age[n]=0}}
   for(let i=0;i<N;i++)if(st[i]){age[i]++;if(st[i]===1){burning++;if(age[i]>BURN){st[i]=wave?0:2;age[i]=0}}else if(age[i]>ASH)st[i]=0}
   const h=new Float32Array(N);for(let i=0;i<N;i++){const n=near(i);let s=0;for(const k of n)s+=heat[k];h[i]=st[i]===1?1:(heat[i]*.4+s/n.length*.6)*.93}heat=h;
   if(playing){
     if(decoy){decoy.prev=decoy.i;if(decoy.path.length)decoy.i=decoy.path.shift();if(--decoy.t<0){flare[decoy.i]=1;decoy=null;tip('The decoy is gone.')}}
     if(dash&&target>=0&&softFor!==target){softFor=target;soft=shortcut(target)}
+    if(held&&me+held===fake&&!roomOpen)openRoom();
     if(held){target=-1;path=[];const n=me+held;if(dash&&inner(n))smash(n);if(!wall[n]){me=n;moved++}}
     else if(target>=0){if(plan(target)){me=path.shift();if(wall[me])smash(me);moved++;waited=0}else if(++waited===5)tip('Waiting for the fire to pass...');if(me===target){target=-1;path=[]}}
     const it=loot.find(o=>o.i===me);if(it)take(it);
@@ -387,6 +405,7 @@ function tick(){
   quiet=burning?0:quiet+1;if(lit&&!wave&&!opening&&quiet>(playing?30:12))ignite();
 }
 function caught(){
+  if(!still){reborn=1;ashAt=hero.position.clone();bits.forEach(b=>b.userData.v=V((Math.random()-.5)*3,1.5+Math.random()*2.5,(Math.random()-.5)*3))}
   navigator.vibrate?.(220);Sound.caught();score.caught++;time+=5;flash=1;target=-1;path=[];held=null;me=prev=home;
   const[hx,hy]=xy(home);for(let i=0;i<N;i++)if(st[i]===1){const[x,y]=xy(i);if(Math.hypot(x-hx,y-hy)<9){st[i]=2;age[i]=0}}
   tip('The fire caught you. 5 seconds added.',true);
@@ -399,7 +418,7 @@ function mark(k){
 let allDone=false;
 function arrive(k){home=me;mark(k);if(target>=0&&!allDone){tip('Found: '+nameOf(k));return} // just passing through
   openCard(k)}
-window.Fire={score,seed,jump(k){closeCard();target=-1;held=null;me=prev=spots[KEYS.indexOf(k)];arrive(k)},start(n=3){lit=true;while(n--)ignite()},stop(){lit=false;for(let i=0;i<N;i++)if(st[i]===1)st[i]=2},
+window.Fire={score,seed,catch:()=>caught(),room:()=>openRoom(),get fake(){return fake},weather:WEATHER,season:SEASON,jump(k){closeCard();target=-1;held=null;me=prev=spots[KEYS.indexOf(k)];arrive(k)},start(n=3){lit=true;while(n--)ignite()},stop(){lit=false;for(let i=0;i<N;i++)if(st[i]===1)st[i]=2},
   test(n){let bad=0;Sound.skip=true;const was=playing;playing=true;for(let k=0;k<n;k++){if(target<0)target=spots[Math.random()*spots.length|0];if(target===me)target=-1;tick();if(wall[me])bad++;for(let i=0;i<N;i++)if(st[i]===1&&(wall[i]||safe[i]))bad++}playing=was;Sound.skip=false;return{...score,found:found.size,moved,bad}},
   items:loot,code:cheat,get dash(){return dash},get decoy(){return decoy},get rail(){return rail},get blue(){return blue},get broken(){return broken.length},take:p=>take(loot.find(o=>o.p===p||o.n===p)),ring,get state(){return{secrets:secrets.size,frozen,shield,quality,card,ended,opening,time,danger,found:found.size,me,target,burning,playing,spots,moved}}};
 
@@ -423,6 +442,20 @@ const EMBER=new THREE.Color(5,1.7,.4),EMBER_BLUE=new THREE.Color(.6,2.4,5),ember
 const hero=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,2.4,2.8)}));scene.add(hero);
 const ghost=new THREE.Mesh(hero.geometry,new THREE.MeshBasicMaterial({color:new THREE.Color(.6,.75,2.4),transparent:true,opacity:.45,depthWrite:false}));ghost.visible=false;scene.add(ghost);
 let trail=[],splits={},gi=0;
+// rain, snow or wind: one cloud of points over the maze
+const sky=WEATHER==='clear'?null:(()=>{const n=WEATHER==='rain'?1600:WEATHER==='snow'?900:500,p=new Float32Array(n*3);for(let i=0;i<n;i++)p.set([(Math.random()-.5)*C,Math.random()*(WEATHER==='wind'?3:14),(Math.random()-.5)*R],i*3);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({sizeAttenuation:false,size:(WEATHER==='rain'?2:WEATHER==='snow'?3.5:1.6)*Math.min(2,devicePixelRatio),color:WEATHER==='rain'?0x9fb4ff:0xffffff,transparent:true,opacity:WEATHER==='wind'?.35:.75,depthWrite:false}));scene.add(m);return m})();
+function weather(dt,now){if(!sky||still)return;const p=sky.geometry.attributes.position,a=p.array,wx=WIND===1?1:WIND===-1?-1:0,wz=WIND===C?1:WIND===-C?-1:0;
+  for(let i=0;i<a.length;i+=3){if(WEATHER==='wind'){a[i]+=wx*dt*14;a[i+2]+=wz*dt*14;if(Math.abs(a[i])>C/2)a[i]=-Math.sign(a[i])*C/2;if(Math.abs(a[i+2])>R/2)a[i+2]=-Math.sign(a[i+2])*R/2}
+    else{a[i+1]-=dt*(WEATHER==='rain'?22:1.6);if(WEATHER==='snow')a[i]+=Math.sin(now*.001+i)*dt*.4;if(a[i+1]<0)a[i+1]=14}}p.needsUpdate=true}
+// the hidden room: one wall near the bottom right is fake. Walk into it (or tap it from close by)
+const fake=(()=>{const c=[];for(let i=0;i<N;i++){const[x,y]=xy(i);if(wall[i]===1&&x>C*.7&&x<C-2&&y>R*.7&&y<R-2&&near(i).some(n=>open[n]))c.push(i)}return c[rand()*c.length|0]})();let roomOpen=false;
+function openRoom(){if(roomOpen||fake==null)return;roomOpen=true;wall[fake]=0;broken.push(fake);blocks.setMatrixAt(walls.indexOf(fake),M.makeScale(0,0,0));blocks.instanceMatrix.needsUpdate=true;for(const n of near(fake))flare[n]=1;Sound.secret();track('room');
+  card='room';held=null;target=-1;path=[];$('#card').replaceChildren(el('div',{},el('h2',{textContent:'You found the hidden room.',tabIndex:-1}),el('p',{className:'lead',textContent:'Most visitors walk right past this wall.'})),
+    el('p',{textContent:"If you look this closely at a maze, you probably look this closely at code too. That's the kind of person I'd love to work with, so here's how to reach me directly."}),links(),
+    el('div',{className:'go'},el('button',{className:'btn',textContent:'Back to the maze',onclick:closeCard})));
+  $('#card').inert=false;$('#card').scrollTop=0;document.body.classList.add('carded');$('#card h2').focus({preventScroll:true});award('explorer')}
+const bits=Array.from({length:12},()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,.18),hero.material);m.visible=false;scene.add(m);return m});let reborn=0,ashAt=null; // the cube breaks into embers and rebuilds itself at the last light
 const cubeColor=new THREE.Color();
 function setCube(id){const c=CUBES.find(c=>c[0]===id&&(!c[2]||earned().includes(c[2])))||CUBES[0];try{localStorage.mazeCube=c[0]}catch{}cubeColor.setRGB(...c[3]);lamp.color.set(c[4]);
   document.querySelectorAll('.cubes button').forEach(b=>b.classList.toggle('on',b.dataset.id===c[0]))}
@@ -436,8 +469,10 @@ const train=new THREE.Group();{const part=(w,h,d,c,x,y,z=0)=>{const m=new THREE.
   part(1.4,1.1,1.45,0x34466b,2.6,1.05);part(.5,.5,1.2,glass,3.2,1.5);part(.12,.3,.5,new THREE.Color(4,3.6,2.6),3.4,.85);train.visible=false;scene.add(train)}
 const L=order.reduce((a,i)=>{const d=i=>Math.hypot(px(i),pz(i)-8.5);return d(i)<d(a)?i:a}),spark=new THREE.Mesh(new THREE.BoxGeometry(.45,.45,.45),new THREE.MeshBasicMaterial({color:new THREE.Color(5,2,.5)}));spark.visible=false;scene.add(spark);
 const dots=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,.05,.14),new THREE.MeshBasicMaterial({color:0xc6caff}),200);dots.frustumCulled=false;scene.add(dots);
+const DIWALI=[[3,1.2,.1],[3,.4,1.6],[.6,2.6,.5],[2.8,2,.2],[.4,1.4,3]];
 const beams=spots.map((i,j)=>{const me=KEYS[j]in STORY;const m=new THREE.Mesh(new THREE.CylinderGeometry(.16,.3,9,12,1,true).translate(0,4.5,0),new THREE.MeshBasicMaterial({color:me?new THREE.Color(1.35,.55,2.1):new THREE.Color(.3,.55,3),transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
   m.position.set(px(i),0,pz(i));const b=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,.9),new THREE.MeshBasicMaterial({color:me?new THREE.Color(1.6,.8,2.4):new THREE.Color(.45,.7,3.2)}));m.add(b);scene.add(m);return m});
+if(SEASON==='diwali')beams.forEach((b,j)=>b.material.color.setRGB(...DIWALI[j%DIWALI.length]));
 const DASH=new THREE.Color(2.6,2.2,.5),GREEN=new THREE.Color(.35,2,.8),GOLD=new THREE.Color(3,1.9,.35),ICE=new THREE.Color(.65,.85,2.7),WHITE=new THREE.Color(2.2,2.4,2.8);
 for(const it of loot){place(it);it.m=new THREE.Mesh(new THREE.BoxGeometry(...(it.p?[.5,.5,.5]:[.3,.3,.3])),new THREE.MeshBasicMaterial({color:it.p?GREEN:GOLD}));scene.add(it.m);
   if(it.p){it.b=el('button',{tabIndex:-1,className:'pw',textContent:POWER[it.p].t,onclick:()=>{if(playing){closeCard();held=null;target=it.i}}});$('#labels').append(it.b)}}
@@ -475,7 +510,7 @@ function sweep(dt){
   if(w.fire&&w.r>22)document.body.classList.remove('opening');
   if(w.r>(w.fire?46:w.max||80)){if(w.fire)endOpening();else wave=null}
 }
-function endOpening(){if(!opening)return;opening=false;wave=null;lume.fill(1);st.fill(0);spark.visible=false;lamp.color.set(0xdcdcff);lamp.distance=9;document.body.classList.remove('opening');for(let k=0;k<3;k++)ignite()}
+function endOpening(){if(!opening)return;opening=false;wave=null;lume.fill(1);st.fill(0);spark.visible=false;setCube(localStorage.mazeCube);lamp.distance=9;document.body.classList.remove('opening');for(let k=0;k<3;k++)ignite()}
 for(const e of['pointerdown','keydown'])addEventListener(e,endOpening); // any click or key skips it
 function drop(dt){
   T+=dt;const u=Math.min(1,Math.max(0,(T-.3)/.85));spark.visible=u<1;spark.position.set(px(L),26*(1-u*u)+.3,pz(L));spark.rotation.set(T*5,T*4,0);
@@ -488,7 +523,8 @@ function frame(now){
   const step=opening||wave&&!playing?55:TICK;if(acc>=step){acc%=step;tick();paint()}
   if(playing&&!card){time+=dt;if((time|0)!==shown){shown=time|0;$('#time').textContent=clock(time)}}
   const f=Math.min(1,acc/step);hero.position.set(px(prev)+(px(me)-px(prev))*f,.42,pz(prev)+(pz(me)-pz(prev))*f);lamp.position.copy(hero.position).setY(1.6);hero.visible=playing||ended;
-  if(ghostRun&&playing&&!tourOn){const T=ghostRun.trail,t=time*10;while(gi<T.length-1&&T[gi+1][0]<=t)gi++;const a=T[gi],b=T[Math.min(gi+1,T.length-1)],f=b[0]>a[0]?Math.min(1,Math.max(0,(t-a[0])/Math.max(1,Math.min(b[0]-a[0],TICK/100)))):0;ghost.position.set(px(a[1])+(px(b[1])-px(a[1]))*f,.42,pz(a[1])+(pz(b[1])-pz(a[1]))*f);ghost.visible=gi<T.length-1}else ghost.visible=false;lamp.intensity=playing||ended?14:0;if(opening)drop(dt);if(wave)sweep(dt);
+  if(reborn>0){reborn=Math.max(0,reborn-dt);const k=1-reborn;bits.forEach((b,i)=>{b.visible=reborn>0;const s=Math.min(1,k/.4),t=Math.max(0,(k-.4)/.6),e=t*t*(3-2*t),v=b.userData.v,pop=V(ashAt.x+v.x*s*.6,.4+v.y*s*.6-s*s*.4,ashAt.z+v.z*s*.6);b.position.copy(pop).lerp(hero.position,e);b.rotation.set(k*9+i,k*7,0)});hero.scale.setScalar(k<.75?.001:(k-.75)/.25)}else if(hero.scale.x!==1)hero.scale.setScalar(1);
+  if(ghostRun&&playing&&!tourOn){const T=ghostRun.trail,t=time*10;while(gi<T.length-1&&T[gi+1][0]<=t)gi++;const a=T[gi],b=T[Math.min(gi+1,T.length-1)],f=b[0]>a[0]?Math.min(1,Math.max(0,(t-a[0])/Math.max(1,Math.min(b[0]-a[0],TICK/100)))):0;ghost.position.set(px(a[1])+(px(b[1])-px(a[1]))*f,.42,pz(a[1])+(pz(b[1])-pz(a[1]))*f);ghost.visible=gi<T.length-1}else ghost.visible=false;lamp.intensity=playing||ended?14:0;if(opening)drop(dt);if(wave)sweep(dt);weather(dt,now);if(fake!=null&&!roomOpen&&playing){const[fx,fy]=xy(fake),[mx,my]=xy(me);if(Math.hypot(fx-mx,fy-my)<2.5)flare[fake]=Math.max(flare[fake],.25+.2*Math.sin(now*.008))}
   let c=0;for(let i=0;i<N;i++)if(st[i]===1){const a=Math.min(1,age[i]/4)*(1-age[i]/BURN*.75),q=.75+.25*Math.sin(now*.013+i*7)+.15*Math.sin(now*.031+i*3);
     flames.setMatrixAt(c,M.compose(V(px(i),0,pz(i)),Q,V(.35+.45*a,(.25+1.15*a)*q,.35+.45*a)));flames.setColorAt(c++,frozen?K.copy(ICE).multiplyScalar(.35+.5*a):blue?K.setRGB(.05*a+.1,.7*a*q+.25,1.9*a+.5):K.setRGB(1.7*a+.4,(.5*a*q+.05),.05*a))}
   flames.count=c;flames.instanceMatrix.needsUpdate=true;flames.instanceColor.needsUpdate=true;
@@ -531,7 +567,7 @@ let tipT;function tip(t,bad){const e=$('#tip');e.textContent=t;e.className='on'+
 function showCount(){$('#count').replaceChildren(`${Math.min(found.size,GOAL)} of ${GOAL}`,el('span',{textContent:' found'}))}
 const clock=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
 const play=()=>{Sound.start();endOpening();if(ended)again();document.body.classList.add('playing');showPage(false);if(!playing){playing=true;quiet=0;ignite();ignite()}};
-const how=(matchMedia('(pointer:coarse)').matches?'Tap anywhere in the maze and your cube runs there.':'Click anywhere in the maze and your cube runs there, or use the arrow keys.')+(PHONE?` Phone run: find any ${GOAL} of the ${KEYS.length} lights.`:` Find all ${KEYS.length} lights.`)+` Green cubes help you against the fire.`;
+const how=(matchMedia('(pointer:coarse)').matches?'Tap anywhere in the maze and your cube runs there.':'Click anywhere in the maze and your cube runs there, or use the arrow keys.')+(PHONE?` Phone run: find any ${GOAL} of the ${KEYS.length} lights.`:` Find all ${KEYS.length} lights.`)+({rain:' It is raining, so the fire spreads slower.',snow:' It is snowing, so the fire spreads slower.',wind:` The wind is blowing ${{1:'east',[-1]:'west',[C]:'south',[-C]:'north'}[WIND]}, and so is the fire.`}[WEATHER]||'')+(SEASON==='diwali'?' Happy Diwali!':'')+` Green cubes help you against the fire.`;
 function goTo(k){play();closeCard();held=null;const i=spots[KEYS.indexOf(k)];if(me===i)arrive(k);else target=i}
 function nearest(){let b='',bd=1e9;const[mx,my]=xy(me);KEYS.forEach((k,j)=>{const[x,y]=xy(spots[j]),d=Math.hypot(x-mx,y-my);if(!found.has(k)&&d<bd){bd=d;b=k}});return b}
 function closeCard(){if(!card)return;card='';document.body.classList.remove('carded');$('#card').inert=true;
@@ -555,7 +591,7 @@ function finish(){
 function again(){
   trail=[];splits={};gi=0;if(nameT){nameT=0;sinkName(false)}
   ended=allDone=false;lit=true;wave=null;frozen=shield=0;dash=false;soft=softFor=-1;decoy=rail=null;
-  for(const i of broken.splice(0)){wall[i]=1;blocks.setMatrixAt(walls.indexOf(i),M.compose(V(px(i),0,pz(i)),Q,V(1,.8,1)))}blocks.instanceMatrix.needsUpdate=true;time=score.caught=0;me=prev=home=start;found.clear();lume.fill(1);st.fill(0);
+  roomOpen=false;for(const i of broken.splice(0)){wall[i]=1;blocks.setMatrixAt(walls.indexOf(i),M.compose(V(px(i),0,pz(i)),Q,V(1,.8,1)))}blocks.instanceMatrix.needsUpdate=true;time=score.caught=0;me=prev=home=start;found.clear();lume.fill(1);st.fill(0);
   for(const b of[...labels,...dotsUI])b.classList.remove('found');showCount();$('#time').textContent='0:00';
   $('#end').inert=true;document.body.classList.remove('ended');
 }
@@ -588,7 +624,7 @@ let swipe;cv.onpointerup=e=>{if(!swipe)return;const dx=e.clientX-swipe[0],dy=e.c
 const enter=()=>{if(ended)return;endOpening();$('#play').click()}; // on the start screen, any click on the maze enters it
 $('#intro').onclick=e=>{if(!e.target.closest('a,button'))enter()};
 cv.onpointerdown=e=>{swipe=[e.clientX,e.clientY];if(!playing){enter();return}ray.setFromCamera(new THREE.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),cam);
-  if(!card&&ray.ray.intersectPlane(tops,P)){const x=Math.round(P.x+(C-1)/2),y=Math.round(P.z+(R-1)/2);if(x>=0&&x<C&&y>=0&&y<R&&wall[y*C+x]===LET){ring(y*C+x);return}}
+  if(!card&&ray.ray.intersectPlane(tops,P)){const x=Math.round(P.x+(C-1)/2),y=Math.round(P.z+(R-1)/2);if(x>=0&&x<C&&y>=0&&y<R&&wall[y*C+x]===LET){ring(y*C+x);return}if(y*C+x===fake&&!roomOpen){const[mx,my]=xy(me);if(Math.hypot(mx-x,my-y)<=3){openRoom();return}}}
   closeCard();document.activeElement?.blur();if(!ray.ray.intersectPlane(ground,P))return;
   let b=-1,bd=1e9;for(const i of order){const d=(px(i)-P.x)**2+(pz(i)-P.z)**2;if(d<bd){bd=d;b=i}}held=null;target=b};
 const DIR={ArrowUp:-C,w:-C,ArrowDown:C,s:C,ArrowLeft:-1,a:-1,ArrowRight:1,d:1},keyOf=e=>e.key.length===1?e.key.toLowerCase():e.key;let down='';
@@ -599,6 +635,7 @@ addEventListener('keydown',e=>{if(document.body.classList.contains('page')){if(e
 addEventListener('keyup',e=>{if(keyOf(e)===down){down='';setTimeout(()=>{if(!down)held=null},held&&!acc?0:60)}});
 addEventListener('blur',()=>{held=null;down=''});
 if(!opening)for(let k=0;k<3;k++)ignite();paint();requestAnimationFrame(frame);
+boot?.line(`[ ok ] maze ${C} × ${R} built`);boot?.line(`[ ok ] ${KEYS.length} lights placed`);boot?.done();
 </script>
 </body>
 </html>

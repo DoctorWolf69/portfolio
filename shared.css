@@ -17,6 +17,7 @@
 #award .bar{height:3px;background:#232a37;margin-top:.45rem}#award .bar i{display:block;height:100%;background:var(--fire);box-shadow:0 0 8px var(--fire);width:calc(var(--to)*100%);animation:fill .9s .7s cubic-bezier(.3,.8,.3,1) both}
 @keyframes fill{from{width:calc(var(--from)*100%)}}
 
+::selection{background:var(--fire);color:#0b0600}
 /* the hidden terminal: press ~ */
 #term{position:fixed;inset:0 0 auto;z-index:20;max-height:min(70dvh,34rem);display:flex;flex-direction:column;background:rgb(6 7 11/.97);border-bottom:2px solid var(--fire);box-shadow:0 30px 80px -20px #000;font:500 .95rem/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;color:#c9d1dc;translate:0 -105%;transition:translate .35s cubic-bezier(.2,.9,.3,1);visibility:hidden}
 #term.on{translate:0;visibility:visible}
