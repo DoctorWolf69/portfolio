@@ -6,6 +6,9 @@
 <title>Syed Faraz Ahmad</title>
 <meta name="description" content="Faraz is a computer science student at NIT Delhi who builds full-stack apps, AI agents, trading tools and security projects. Explore them inside a burning maze, or read them on one page.">
 <meta property="og:title" content="Syed Faraz Ahmad"><meta property="og:description" content="Faraz is a computer science student at NIT Delhi who builds full-stack apps, AI agents, trading tools and security projects. Explore them inside a burning maze, or read them on one page."><meta property="og:image" content="https://farazs.com/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://farazs.com/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://farazs.com/">
+<meta property="og:url" content="https://farazs.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Syed Faraz Ahmad","url":"https://farazs.com/","jobTitle":"Software developer","description":"Computer science student at NIT Delhi who builds full-stack apps, AI agents, trading tools and security projects.","alumniOf":{"@type":"CollegeOrUniversity","name":"National Institute of Technology Delhi"},"sameAs":["https://github.com/DoctorWolf69","https://www.linkedin.com/in/farazsahmad/"]}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&display=swap" rel="stylesheet">
 <style>
@@ -286,6 +289,7 @@ kbd{display:inline-block;min-width:1.8rem;text-align:center;padding:.15rem .5rem
 // Low motion or no WebGL: start on the page. The maze only loads if the visitor asks for it.
 const gl=!!document.createElement('canvas').getContext('webgl2');
 const showPage=on=>{document.body.classList.toggle('page',on);if(on&&!$('#doc').children.length)buildPage();$('#page').inert=!on;if(on){lastRun();Sound.hush();$('#page').scrollTop=0;$('#page').focus({preventScroll:true});onScroll()}};
+buildPage(); // build the one-page version now (hidden) so search engines can read the projects
 if(!gl)$('#back').remove();
 if(still||!gl||location.hash==='#work'){showPage(true); // #work opens straight on the page, as the 404 page's link does
   await new Promise(go=>{if(gl)$('#back').onclick=go});showPage(false)}

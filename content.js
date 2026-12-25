@@ -243,7 +243,9 @@ if(!still){document.body.classList.add('opening');setTimeout(()=>document.body.c
 const seen=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting?live.add(e.target):live.delete(e.target)));
 function art(k){const c=el('canvas',{className:'art'});c.dataset.k=k;c.setAttribute('aria-hidden','true');seen.observe(c);return c}
 function paintArt(now){
+  const onPage=document.body.classList.contains('page');
   for(const c of live){if(!c.isConnected){live.delete(c);seen.unobserve(c);continue}
+    if(!onPage&&c.closest('#page'))continue; // the page is built at load for search engines; only draw it while it's open
     if(c.parentNode.q>=1)continue; // hidden under the next project
     if(c.dataset.k==='attendance'&&!still&&(c.skip=!c.skip))continue; // the head is the heaviest drawing: every other frame is enough
     const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,2);if(c.width!==(w*D|0)||c.height!==(h*D|0)){c.width=w*D;c.height=h*D}

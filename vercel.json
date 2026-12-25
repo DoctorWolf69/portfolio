@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "www.farazs.com" }], "destination": "https://farazs.com/$1", "permanent": true },
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "farazs-portfolio.vercel.app" }], "destination": "https://farazs.com/$1", "permanent": true }
+  ]
+}
